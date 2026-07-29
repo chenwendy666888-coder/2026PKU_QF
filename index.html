@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量化金融专题 · 学习门户 | Topics in Quantitative Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+  :root{
+    /* 冷雾白基底 —— 保留 */
+    --paper:#F4F6F8; --card:#FFFFFF; --ink:#1B2733; --muted:#5A6672;
+    /* 主色:petrol 往蓝调一档  (原 #0E5C63 → #0F5876) */
+    --teal:#0F5876; --teal-soft:#E3EEF4; --teal-line:#BCD6E4;
+    /* 暖强调:只给枢纽/炸点 */
+    --amber:#A9640B; --amber-soft:#FBEFDC; --amber-line:#EAD3A8;
+    /* 语义色 */
+    --green:#1E8A5B; --green-soft:#E1F1E8; --red:#B23A48; --red-soft:#F6E3E5;
+    --border:#DDE3E8;
+    /* 深色聚光盒:同步调蓝 */
+    --board:#12354A; --board-2:#0E2A3C;
+    --shadow:0 1px 2px rgba(27,39,51,.05),0 8px 22px rgba(27,39,51,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Inter",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:0 22px}
+
+  /* ---------- Header ---------- */
+  header.top{padding:58px 0 30px; border-bottom:1px solid var(--border)}
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace; font-size:12.5px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--teal); font-weight:600; margin:0 0 14px;
+  }
+  h1{
+    font-family:"Newsreader",serif; font-weight:500;
+    font-size:clamp(34px,6vw,50px); line-height:1.1; margin:0 0 12px; letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic; color:var(--teal)}
+  .sub{color:var(--muted); font-size:15.5px; margin:0; max-width:60ch}
+  .sub .en{
+    display:block; font-family:"IBM Plex Mono",monospace; font-size:12.5px;
+    color:#7A8698; margin-top:8px; letter-spacing:.02em;
+  }
+
+  /* ---------- Signature: spotlight board (the through-line) ---------- */
+  .board{
+    background:radial-gradient(140% 120% at 25% -20%,var(--board),var(--board-2));
+    color:#EAF1F5; border-radius:16px; padding:26px 28px; margin:30px 0 8px;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .board::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:linear-gradient(180deg,var(--teal-line),var(--amber));
+  }
+  .board .lbl{
+    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.22em;
+    text-transform:uppercase; color:#8FB6C7; text-align:center;
+    padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,.1);
+  }
+  .board .eq{text-align:center; margin:6px 0 14px}
+  .board mjx-container{color:#EAF1F5 !important; font-size:1.15em !important}
+  .board .chain{
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 4px;
+    font-family:"IBM Plex Mono",monospace; font-size:12px; color:#AFC6D2;
+    border-top:1px solid rgba(255,255,255,.1); padding-top:14px;
+  }
+  .board .chain b{color:#EAF1F5; font-weight:500}
+  .board .chain .arw{color:var(--amber); font-weight:600}
+
+  /* ---------- Sections ---------- */
+  main{padding:8px 0 40px}
+  section{padding:44px 0 6px; border-bottom:1px solid var(--border)}
+  section:last-child{border-bottom:none}
+  .sec-no{
+    font-family:"IBM Plex Mono",monospace; font-size:12.5px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--teal); font-weight:600; display:block; margin-bottom:8px;
+  }
+  h2{font-family:"Newsreader",serif; font-weight:500; font-size:clamp(24px,4vw,32px);
+     line-height:1.15; margin:0 0 4px; letter-spacing:-.01em}
+  .sec-cap{color:var(--muted); font-size:14px; margin:0 0 22px}
+
+  /* ---------- Lecture rows ---------- */
+  .lec{
+    display:grid; grid-template-columns:auto 1fr; gap:22px;
+    padding:20px 0; border-top:1px solid var(--border);
+  }
+  .lec:first-of-type{border-top:none}
+  .lec-no{
+    font-family:"IBM Plex Mono",monospace; font-size:clamp(26px,5vw,34px);
+    font-weight:500; color:var(--teal-line); line-height:1; padding-top:.12em;
+  }
+  .lec-b h3{font-family:"Newsreader",serif; font-weight:600; font-size:19px; margin:0 0 2px}
+  .lec-b .zh{color:var(--muted); font-size:13.5px; margin:0 0 12px}
+  .links{display:flex; flex-wrap:wrap; gap:9px}
+  .chip{
+    display:inline-flex; align-items:center; gap:9px;
+    padding:8px 14px; border-radius:11px; font-size:14px; font-weight:500;
+    border:1px solid var(--teal-line); background:var(--teal-soft); color:var(--teal);
+    transition:background .15s, border-color .15s, transform .15s;
+  }
+  .chip .tag{
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--muted);
+    border-left:1px solid var(--teal-line); padding-left:9px;
+  }
+  a.chip:hover, a.chip:focus-visible{
+    background:#fff; border-color:var(--teal); transform:translateY(-2px); outline:none;
+  }
+  a.chip:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .chip.pending{
+    border-style:dashed; border-color:var(--border);
+    background:transparent; color:var(--muted); cursor:default;
+  }
+  .chip.pending .tag{border-left-color:var(--border)}
+
+  /* ---------- Resource cards ---------- */
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; margin-bottom:6px}
+  .card{
+    display:block; padding:20px 20px 22px; border:1px solid var(--border);
+    border-radius:16px; background:var(--card); box-shadow:var(--shadow); height:100%;
+    transition:border-color .15s, transform .15s;
+  }
+  a.card:hover, a.card:focus-visible{border-color:var(--teal); transform:translateY(-3px); outline:none}
+  a.card:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .card .k{
+    font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--teal); font-weight:600; display:block; margin-bottom:12px;
+  }
+  .card h4{font-family:"Newsreader",serif; font-weight:600; font-size:17px; margin:0 0 4px}
+  .card p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.6}
+  .card.pending{box-shadow:none; opacity:.7}
+  .card.pending .k{color:var(--muted)}
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--border); margin-top:8px;
+    padding:26px 0 40px; color:var(--muted);
+    font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.03em;
+    display:flex; flex-wrap:wrap; gap:6px 20px; justify-content:space-between;
+  }
+
+  @media (max-width:560px){
+    .lec{grid-template-columns:1fr; gap:8px}
+    .lec-no{padding-top:0}
+  }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">LSE · Summer 2026 · Tai-Ho Wang</p>
+      <h1>量化金融<em>专题</em> · 学习门户</h1>
+      <p class="sub">
+        从一条布朗运动的抖动路径，到期权定价、波动率曲面与最优执行——课程笔记、思维导图与复习资料，都收在这里。
+        <span class="en">Topics in Quantitative Finance · study hub</span>
+      </p>
+
+      <!-- signature: the through-line -->
+      <div class="board">
+        <p class="lbl">The Through-Line · 一条主线</p>
+        <div class="eq">$$dX_t \;=\; \mu\,dt \;+\; \sigma\,dW_t$$</div>
+        <div class="chain">
+          <b>布朗运动</b><span class="arw">→</span>
+          <b>Itô 积分</b><span class="arw">→</span>
+          <b>Black–Scholes</b><span class="arw">→</span>
+          <b>波动率曲面</b><span class="arw">→</span>
+          <b>最优执行</b>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- COURSE MAP -->
+    <section>
+      <span class="sec-no">01 / Course Map</span>
+      <h2>课程地图</h2>
+      <p class="sec-cap">按 Lecture 推进，逐讲收录。</p>
+
+      <div class="lec">
+        <div class="lec-no">01</div>
+        <div class="lec-b">
+          <h3>金融市场与基础</h3>
+          <p class="zh">Financial markets &amp; foundations · 六章，含中英术语表</p>
+          <div class="links">
+            <a class="chip" href="lecture-01.html">主笔记 · 六章<span class="tag">note</span></a>
+            <a class="chip" href="mindmap.html">思维导图<span class="tag">markmap</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lec">
+        <div class="lec-no">02</div>
+        <div class="lec-b">
+          <h3>随机分析：布朗运动与 Itô 积分</h3>
+          <p class="zh">概率空间 · 布朗运动四性质 · 二次变差 · Wiener 积分 · Itô 积分</p>
+          <div class="links">
+            <a class="chip" href="lecture-02.html">速成笔记 · A1–A8<span class="tag">note</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lec">
+        <div class="lec-no">03</div>
+        <div class="lec-b">
+          <h3>Black–Scholes 与期权 Payoff</h3>
+          <p class="zh">Itô 公式到定价 · Call / Put payoff 交互动画</p>
+          <div class="links">
+            <a class="chip" href="lecture-03.html">复习 · 伊藤到定价<span class="tag">note</span></a>
+            <a class="chip" href="lec03-payoff.html">Payoff 动画<span class="tag">demo</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lec">
+        <div class="lec-no">04</div>
+        <div class="lec-b">
+          <h3>波动率建模</h3>
+          <p class="zh">GPR · 局部波动率 · Heston · 即将推出</p>
+          <div class="links"><span class="chip pending">笔记<span class="tag">soon</span></span></div>
+        </div>
+      </div>
+
+      <div class="lec">
+        <div class="lec-no">05</div>
+        <div class="lec-b">
+          <h3>波动率衍生品与 Spanning 公式</h3>
+          <p class="zh">Volatility derivatives &amp; the spanning formula · 即将推出</p>
+          <div class="links"><span class="chip pending">笔记<span class="tag">soon</span></span></div>
+        </div>
+      </div>
+
+      <div class="lec">
+        <div class="lec-no">06</div>
+        <div class="lec-b">
+          <h3>变分法与 HJB 最优控制</h3>
+          <p class="zh">Calculus of variations &amp; HJB control · 即将推出</p>
+          <div class="links"><span class="chip pending">笔记<span class="tag">soon</span></span></div>
+        </div>
+      </div>
+
+      <div class="lec">
+        <div class="lec-no">07</div>
+        <div class="lec-b">
+          <h3>最优执行</h3>
+          <p class="zh">Almgren–Chriss · Obizhaeva–Wang · ACOW · 即将推出</p>
+          <div class="links"><span class="chip pending">笔记<span class="tag">soon</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESOURCES -->
+    <section>
+      <span class="sec-no">02 / Resources</span>
+      <h2>专题资源</h2>
+      <p class="sec-cap">跨讲的复习与参考资料。</p>
+      <div class="cards">
+        <a class="card" href="exam-review.html">
+          <span class="k">Exam</span>
+          <h4>考试复习指南</h4>
+          <p>七章 + 附录 A，折叠式，含公式速查与英文答题模板。</p>
+        </a>
+        <a class="card" href="glossary.html">
+          <span class="k">Glossary</span>
+          <h4>中英术语表</h4>
+          <p>各章双语术语汇总，考场速查。</p>
+        </a>
+        <a class="card" href="mindmap.html">
+          <span class="k">Map</span>
+          <h4>思维导图</h4>
+          <p>金融市场分类等，markmap 渲染。</p>
+        </a>
+        <a class="card pending">
+          <span class="k">More</span>
+          <h4>持续补充</h4>
+          <p>之后每份新材料都会作为一页加进来。</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    <span>Selected Topics in Quantitative Finance · Baruch College text</span>
+    <span>© 2026 Wenying · study hub</span>
+  </footer>
+
+</body>
+</html>
