@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期权 Payoff 交互动画 · Call / Put</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F6F8; --card:#FFFFFF; --ink:#1B2733; --muted:#5A6672;
+  --teal:#0E5C63; --teal-soft:#E4F0F0; --teal-line:#BFDCDC;
+  --amber:#A9640B; --amber-soft:#FBEFDC; --amber-line:#EAD3A8;
+  --green:#1E8A5B; --green-soft:#E1F1E8; --red:#B23A48; --red-soft:#F6E3E5;
+  --border:#DDE3E8; --shadow:0 1px 2px rgba(27,39,51,.05),0 8px 22px rgba(27,39,51,.07);
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Inter",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.7; -webkit-font-smoothing:antialiased}
+.wrap{max-width:900px; margin:0 auto; padding:0 22px 90px}
+
+header{padding:52px 0 26px; border-bottom:1px solid var(--border)}
+.eyebrow{font-family:"IBM Plex Mono",monospace; font-size:12.5px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--teal); font-weight:600; margin:0 0 12px}
+h1{font-family:"Newsreader",serif; font-weight:500; font-size:38px; line-height:1.12; margin:0 0 10px; letter-spacing:-.01em}
+h1 em{font-style:italic; color:var(--teal)}
+.sub{color:var(--muted); font-size:15px; margin:0; max-width:62ch}
+
+/* ---- mode selector ---- */
+.modebar{display:flex; gap:8px; margin:24px 0 6px; flex-wrap:wrap}
+.modebar button{font-family:"Inter",sans-serif; font-size:14px; font-weight:600; cursor:pointer;
+  border:1px solid var(--teal-line); background:var(--card); color:var(--teal);
+  padding:10px 16px; border-radius:11px; transition:background .15s,color .15s}
+.modebar button[aria-pressed="true"]{background:var(--teal); color:#fff; border-color:var(--teal)}
+.modebar button:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+
+/* ---- concept intro card ---- */
+.concept{background:var(--teal-soft); border:1px solid var(--teal-line); border-radius:14px;
+  padding:15px 18px; margin:14px 0 18px}
+.concept .kt{font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.1em;
+  text-transform:uppercase; font-weight:600; color:var(--teal); margin:0 0 5px}
+.concept p{margin:0; font-size:15px}
+
+/* ---- interactive card ---- */
+.stage{background:var(--card); border:1px solid var(--border); border-radius:18px;
+  box-shadow:var(--shadow); padding:20px 22px 24px; margin:8px 0}
+.controls{display:flex; flex-wrap:wrap; gap:20px; align-items:flex-end; margin-bottom:14px}
+.cgroup{display:flex; flex-direction:column; gap:6px}
+.clabel{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--muted); font-weight:600}
+.seg{display:inline-flex; border:1px solid var(--teal-line); border-radius:9px; overflow:hidden; background:var(--teal-soft)}
+.seg button{font-family:"Inter",sans-serif; font-size:13.5px; font-weight:600; border:0; background:transparent;
+  color:var(--teal); padding:7px 15px; cursor:pointer; transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--teal); color:#fff}
+.seg button:focus-visible{outline:2px solid var(--amber); outline-offset:-2px}
+.slider-wrap{display:flex; flex-direction:column; gap:4px; min-width:150px}
+.slider-wrap .val{font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--ink); font-weight:600}
+input[type=range]{width:100%; accent-color:var(--teal); cursor:pointer}
+.playbtn{font-family:"IBM Plex Mono",monospace; font-size:13px; font-weight:600;
+  border:1px solid var(--amber-line); background:var(--amber-soft); color:var(--amber);
+  padding:8px 16px; border-radius:9px; cursor:pointer; transition:background .15s}
+.playbtn:hover{background:#F6E3C4}
+.playbtn:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+
+svg{width:100%; height:auto; display:block; touch-action:none}
+.axis{stroke:#C6D0D7; stroke-width:1}
+.zero{stroke:#8A98A2; stroke-width:1.4}
+.kline{stroke:var(--amber); stroke-width:1.4; stroke-dasharray:5 4}
+.beline{stroke:var(--green); stroke-width:1.3; stroke-dasharray:3 3}
+.curve{fill:none; stroke:var(--teal); stroke-width:3.2; stroke-linejoin:round; stroke-linecap:round}
+.spotline{stroke:var(--ink); stroke-width:1.3; stroke-dasharray:2 3; opacity:.55}
+.tick{font-family:"IBM Plex Mono",monospace; font-size:11px; fill:var(--muted)}
+.axtitle{font-family:"IBM Plex Mono",monospace; font-size:11px; fill:var(--muted); letter-spacing:.08em}
+.klabel{font-family:"IBM Plex Mono",monospace; font-size:11px; fill:var(--amber); font-weight:600}
+.belabel{font-family:"IBM Plex Mono",monospace; font-size:10px; fill:var(--green); font-weight:600}
+
+.readout{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+.chip{flex:1; min-width:150px; border-radius:12px; padding:10px 14px; border:1px solid var(--border); background:#FAFBFC}
+.chip .k{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.chip .v{font-family:"IBM Plex Mono",monospace; font-size:19px; font-weight:600; margin-top:2px}
+.chip.pos .v{color:var(--green)} .chip.neg .v{color:var(--red)}
+.narr{margin-top:12px; border-radius:12px; padding:14px 16px; background:var(--teal-soft); border:1px solid var(--teal-line)}
+.narr .hd{font-weight:600; margin:0 0 3px}
+.narr .en{color:var(--muted); font-size:13.5px; font-family:"IBM Plex Mono",monospace; margin:0}
+
+/* ---- overview grid ---- */
+.ov-toggle{margin-bottom:12px}
+.ov-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.mini-card{border:1px solid var(--border); border-radius:14px; background:var(--card); padding:12px 14px; box-shadow:var(--shadow)}
+.mini-hd{font-family:"Newsreader",serif; font-weight:600; font-size:16px; margin-bottom:2px}
+.mini-cap{font-size:12.5px; color:var(--muted); margin-top:4px}
+.mini{width:100%; height:auto}
+.mtick{font-family:"IBM Plex Mono",monospace; font-size:10px; fill:var(--muted)}
+
+/* ---- static legend ---- */
+.legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.leg-chip{font-family:"IBM Plex Mono",monospace; font-size:12px; padding:4px 11px; border-radius:20px;
+  border:1px dashed var(--muted); color:var(--muted)}
+.leg-chip.combined{border:1px solid var(--teal); border-style:solid; color:var(--teal); font-weight:600}
+.static-desc{margin-top:12px; border-radius:12px; padding:13px 16px; background:var(--amber-soft); border:1px solid var(--amber-line); font-size:14.5px}
+.static-desc b{color:var(--amber)}
+
+/* ---- explanation ---- */
+section{margin-top:34px}
+.sec-num{font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--teal); font-weight:600}
+h2{font-family:"Newsreader",serif; font-weight:500; font-size:26px; margin:6px 0 10px; letter-spacing:-.01em}
+details{background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); margin:12px 0; overflow:hidden}
+summary{cursor:pointer; list-style:none; padding:15px 20px; font-weight:600; display:flex; align-items:center; gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:2px solid var(--teal); outline-offset:-2px}
+.chev{width:9px;height:9px;border-right:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(-45deg);transition:transform .2s;flex:none}
+details[open] summary .chev{transform:rotate(45deg)}
+.dbody{padding:2px 20px 20px}
+.quote{border-left:3px solid var(--amber); background:var(--amber-soft); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0; font-style:italic}
+.quote cite{display:block; font-style:normal; font-size:12.5px; color:var(--muted); margin-top:6px; font-family:"IBM Plex Mono",monospace}
+footer{margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; font-family:"IBM Plex Mono",monospace}
+
+@media (max-width:600px){ h1{font-size:29px} .wrap{padding:0 16px 70px} .ov-grid{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Lecture 3 · 期权基础 · Payoff at maturity</p>
+  <h1>那根"<em>开心棒</em>" — Call &amp; Put 的 Payoff</h1>
+  <p class="sub">老师上课解释期权的核心图。三个模式:先看单腿 payoff,再一屏看全四象限,最后看几条腿怎么拼成"静态对冲"组合。</p>
+</header>
+
+<div class="modebar" id="modebar">
+  <button data-m="one" aria-pressed="true">① 单腿 payoff</button>
+  <button data-m="over" aria-pressed="false">② 全览四象限</button>
+  <button data-m="stat" aria-pressed="false">③ 静态对冲组合</button>
+</div>
+
+<!-- ===== PANEL 1: single leg ===== -->
+<div id="p1">
+  <div class="concept">
+    <p class="kt">知识点 · payoff 图是什么</p>
+    <p>到期那天,不同市价 Sₜ 对应你能拿回多少钱,就是 payoff。Call 的 payoff = max(Sₜ − K, 0):涨过行权价 K 才行权,那条"先平后翘"的折线像曲棍球杆(老师叫"开心棒");Put 是左右镜像 max(K − Sₜ, 0)。拖下面的 Sₜ 或点"扫一遍"看行权决策。</p>
+  </div>
+  <div class="stage">
+    <div class="controls">
+      <div class="cgroup"><span class="clabel">期权类型 · Type</span>
+        <div class="seg" id="segType"><button data-v="call" aria-pressed="true">Call 看涨</button><button data-v="put" aria-pressed="false">Put 看跌</button></div></div>
+      <div class="cgroup"><span class="clabel">方向 · Side</span>
+        <div class="seg" id="segSide"><button data-v="long" aria-pressed="true">Long 买方</button><button data-v="short" aria-pressed="false">Short 卖方</button></div></div>
+      <div class="cgroup"><span class="clabel">纵轴 · Y-axis</span>
+        <div class="seg" id="segMode"><button data-v="payoff" aria-pressed="true">Payoff</button><button data-v="pnl" aria-pressed="false">P&amp;L 含权利金</button></div></div>
+      <div class="slider-wrap"><span class="clabel">行权价 K · Strike</span><span class="val" id="kVal">$150</span>
+        <input type="range" id="kSlider" min="80" max="220" step="5" value="150"></div>
+      <div class="slider-wrap" id="premWrap" style="display:none"><span class="clabel">权利金 · Premium</span><span class="val" id="pVal">$5</span>
+        <input type="range" id="pSlider" min="0" max="40" step="1" value="5"></div>
+      <button class="playbtn" id="playBtn">▶ 扫一遍</button>
+    </div>
+
+    <svg id="chart" viewBox="0 0 680 420" role="img" aria-label="期权 payoff 图">
+      <defs>
+        <clipPath id="clipPos"><rect id="rectPos" x="0" y="0" width="680" height="0"/></clipPath>
+        <clipPath id="clipNeg"><rect id="rectNeg" x="0" y="0" width="680" height="0"/></clipPath>
+      </defs>
+      <path id="areaPos" fill="var(--green)" opacity="0.12" clip-path="url(#clipPos)" d=""></path>
+      <path id="areaNeg" fill="var(--red)" opacity="0.12" clip-path="url(#clipNeg)" d=""></path>
+      <line id="zeroLine" class="zero" x1="0" y1="0" x2="0" y2="0"></line>
+      <line id="kLine" class="kline" x1="0" y1="0" x2="0" y2="0"></line>
+      <line id="beLine" class="beline" x1="0" y1="0" x2="0" y2="0" style="display:none"></line>
+      <line id="xAxis" class="axis" x1="0" y1="0" x2="0" y2="0"></line>
+      <line id="yAxis" class="axis" x1="0" y1="0" x2="0" y2="0"></line>
+      <path id="curve" class="curve" d=""></path>
+      <line id="spotLine" class="spotline" x1="0" y1="0" x2="0" y2="0"></line>
+      <circle id="spotDot" r="6" fill="var(--teal)" stroke="#fff" stroke-width="2"></circle>
+      <text id="kLabel" class="klabel" x="0" y="0" text-anchor="middle">K</text>
+      <text id="beLabel" class="belabel" x="0" y="0" text-anchor="middle" style="display:none">盈亏平衡</text>
+      <text class="axtitle" x="668" y="410" text-anchor="end">到期市价 Sₜ →</text>
+      <text id="tick0" class="tick" x="0" y="0" text-anchor="middle">0</text>
+      <text id="tickMax" class="tick" x="0" y="0" text-anchor="middle"></text>
+      <text id="tickYmax" class="tick" x="50" y="0" text-anchor="end"></text>
+      <text id="tickY0" class="tick" x="50" y="0" text-anchor="end">0</text>
+      <text id="tickYmin" class="tick" x="50" y="0" text-anchor="end"></text>
+    </svg>
+
+    <div class="slider-wrap" style="margin-top:6px">
+      <span class="clabel">到期市价 Sₜ · Spot at maturity <span id="spotVal" style="color:var(--ink)"></span></span>
+      <input type="range" id="spotSlider" min="0" max="300" step="1" value="150">
+    </div>
+    <div class="readout">
+      <div class="chip" id="chipDec"><div class="k">行权决策 · Decision</div><div class="v" id="decVal">—</div></div>
+      <div class="chip" id="chipVal"><div class="k" id="valLabel">Payoff</div><div class="v" id="valVal">—</div></div>
+    </div>
+    <div class="narr"><p class="hd" id="narrHd">—</p><p class="en" id="narrEn">—</p></div>
+  </div>
+</div>
+
+<!-- ===== PANEL 2: overview ===== -->
+<div id="p2" style="display:none">
+  <div class="concept">
+    <p class="kt">知识点 · 四个基本积木 + 两条镜像</p>
+    <p>所有期权头寸都由 call/put × long/short 四块拼成。注意两条对称:<strong>long ↔ short</strong> 关于横轴上下翻转(你的赚 = 对手的亏);<strong>call ↔ put</strong> 关于竖直 K 线左右翻转。买方(long)永远"亏损封顶=权利金、收益空间大";卖方(short)相反。</p>
+  </div>
+  <div class="stage">
+    <div class="ov-toggle cgroup"><span class="clabel">纵轴 · Y-axis</span>
+      <div class="seg" id="ovSeg"><button data-v="payoff" aria-pressed="true">Payoff</button><button data-v="pnl" aria-pressed="false">P&amp;L 含权利金</button></div></div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+</div>
+
+<!-- ===== PANEL 3: static hedge ===== -->
+<div id="p3" style="display:none">
+  <div class="concept">
+    <p class="kt">知识点 · 什么是静态对冲</p>
+    <p><strong>静态对冲 (static hedge)</strong> = 建仓一次、持有到期、中途<strong>不再平衡</strong>——和 BS 推导里那种要随股价不停调仓的<strong>动态 delta 对冲</strong>正好相反。方法就是把几条腿的 payoff 直接相加,得到组合的 payoff。看跌看涨平价 (put-call parity) 是最经典的静态复制:long call + 卖 put 永远等于一份远期。</p>
+  </div>
+  <div class="stage">
+    <div class="controls">
+      <div class="cgroup"><span class="clabel">组合 · Strategy</span>
+        <div class="seg" id="presetSeg">
+          <button data-v="pput" aria-pressed="true">保护性看跌</button>
+          <button data-v="ccall" aria-pressed="false">备兑看涨</button>
+          <button data-v="parity" aria-pressed="false">看跌看涨平价</button>
+          <button data-v="straddle" aria-pressed="false">跨式</button>
+        </div></div>
+      <div class="slider-wrap"><span class="clabel">行权价 K · Strike</span><span class="val" id="skVal">$150</span>
+        <input type="range" id="skSlider" min="80" max="220" step="5" value="150"></div>
+    </div>
+    <svg id="staticSvg" viewBox="0 0 680 420" role="img" aria-label="静态对冲组合 payoff 图"></svg>
+    <div class="legend" id="staticLegend"></div>
+    <div class="static-desc" id="staticDesc"></div>
+  </div>
+</div>
+
+<!-- ===== teacher's framing ===== -->
+<section>
+  <div class="sec-num">老师是怎么讲的 · The teacher's framing</div>
+  <h2>三件事:合约、开心棒、不对称</h2>
+  <details>
+    <summary><span class="chev"></span>① 合约里只有三样东西 · A contract with 3 things</summary>
+    <div class="dbody">
+      <p>一份标准欧式期权就是一张纸(老师说 1973 年真的是纸质合约),上面只写三样:<strong>标的资产</strong>、<strong>行权价 K</strong>、<strong>到期日</strong>。Call = 到期以 K <strong>买入</strong>的权利(非义务);Put = 以 K <strong>卖出</strong>的权利。</p>
+    </div>
+  </details>
+  <details>
+    <summary><span class="chev"></span>② 为什么叫"开心棒" · Why the hockey stick</summary>
+    <div class="dbody">
+      <p>K=$150 的 call:到期 Sₜ&gt;150 就行权(以 150 买、市场卖,赚 Sₜ−150);Sₜ≤150 就放弃(payoff=0)。合起来 payoff = max(Sₜ−K, 0),那条"先平后翘"的折线像曲棍球杆。</p>
+    </div>
+  </details>
+  <details>
+    <summary><span class="chev"></span>③ Long / Short 不对称 → 为什么要付权利金</summary>
+    <div class="dbody">
+      <p>行权与否只由买方一人说了算:形势有利就行权、不利就走人;卖方只能被动配合、纯承受下行。这种不对称靠<strong>权利金</strong>找平——买方付钱买下"有利可图、亏损有限"的权利。</p>
+      <div class="quote">"If you buy a call option, you have chance of infinity — unlimited profit with limited liability."<cite>—— 老师原话(飞书纪要 · 金句时刻)</cite></div>
+    </div>
+  </details>
+</section>
+
+<footer>Lec03 期权 payoff 交互动画 · 冷调配色 · 三模式:单腿 / 全览 / 静态对冲 · 与 Lec03 笔记/复习讲义配套</footer>
+
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const VB={w:680,h:420}, PAD={l:56,r:22,t:26,b:46};
+  const plotW=VB.w-PAD.l-PAD.r, plotH=VB.h-PAD.t-PAD.b;
+
+  function pay(type,side,s,K,prem,mode){
+    let p = type==='call'?Math.max(s-K,0):Math.max(K-s,0);
+    let v = side==='long'? p : -p;
+    if(mode==='pnl') v += side==='long'? -prem : prem;
+    return v;
+  }
+
+  /* ============ PANEL 1: single leg (interactive) ============ */
+  const st={type:'call', side:'long', mode:'payoff', K:150, prem:5, spot:150};
+  const e={
+    curve:$('curve'), areaPos:$('areaPos'), areaNeg:$('areaNeg'), rectPos:$('rectPos'), rectNeg:$('rectNeg'),
+    zero:$('zeroLine'), kLine:$('kLine'), beLine:$('beLine'), xAxis:$('xAxis'), yAxis:$('yAxis'),
+    spotLine:$('spotLine'), spotDot:$('spotDot'), kLabel:$('kLabel'), beLabel:$('beLabel'),
+    tick0:$('tick0'), tickMax:$('tickMax'), tickYmax:$('tickYmax'), tickY0:$('tickY0'), tickYmin:$('tickYmin'),
+    decVal:$('decVal'), valVal:$('valVal'), valLabel:$('valLabel'), chipVal:$('chipVal'),
+    narrHd:$('narrHd'), narrEn:$('narrEn'), spotVal:$('spotVal'), spotSlider:$('spotSlider')
+  };
+  const yv=s=>pay(st.type,st.side,s,st.K,st.prem,st.mode);
+  const xMax=()=>2*st.K;
+  const X=s=>PAD.l+(s/xMax())*plotW;
+  let RNG={min:0,max:1};
+  function calcRange(){
+    const xs=[0,st.K,xMax()]; let vals=xs.map(yv); vals.push(0);
+    let mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals);
+    if(mn===mx){mn-=1;mx+=1;} const p=(mx-mn)*0.14; RNG={min:mn-p,max:mx+p};
+  }
+  const Y=v=>PAD.t+(RNG.max-v)/(RNG.max-RNG.min)*plotH;
+
+  function redraw(animate){
+    calcRange(); const xm=xMax(); const y0=Y(0);
+    e.xAxis.setAttribute('x1',PAD.l); e.xAxis.setAttribute('x2',VB.w-PAD.r); e.xAxis.setAttribute('y1',PAD.t+plotH); e.xAxis.setAttribute('y2',PAD.t+plotH);
+    e.yAxis.setAttribute('x1',PAD.l); e.yAxis.setAttribute('x2',PAD.l); e.yAxis.setAttribute('y1',PAD.t); e.yAxis.setAttribute('y2',PAD.t+plotH);
+    e.zero.setAttribute('x1',PAD.l); e.zero.setAttribute('x2',VB.w-PAD.r); e.zero.setAttribute('y1',y0); e.zero.setAttribute('y2',y0);
+    e.kLine.setAttribute('x1',X(st.K)); e.kLine.setAttribute('x2',X(st.K)); e.kLine.setAttribute('y1',PAD.t); e.kLine.setAttribute('y2',PAD.t+plotH);
+    e.kLabel.setAttribute('x',X(st.K)); e.kLabel.setAttribute('y',PAD.t+plotH+16); e.kLabel.textContent='K = $'+st.K;
+    const pts=[[0,yv(0)],[st.K,yv(st.K)],[xm,yv(xm)]];
+    const d='M '+pts.map(p=>X(p[0])+' '+Y(p[1])).join(' L ');
+    e.curve.setAttribute('d',d);
+    const area=d+' L '+X(xm)+' '+y0+' L '+X(0)+' '+y0+' Z';
+    e.areaPos.setAttribute('d',area); e.areaNeg.setAttribute('d',area);
+    e.rectPos.setAttribute('x',0); e.rectPos.setAttribute('width',VB.w); e.rectPos.setAttribute('y',0); e.rectPos.setAttribute('height',Math.max(0,y0));
+    e.rectNeg.setAttribute('x',0); e.rectNeg.setAttribute('width',VB.w); e.rectNeg.setAttribute('y',y0); e.rectNeg.setAttribute('height',Math.max(0,VB.h-y0));
+    e.tick0.setAttribute('x',X(0)); e.tick0.setAttribute('y',PAD.t+plotH+18);
+    e.tickMax.setAttribute('x',X(xm)); e.tickMax.setAttribute('y',PAD.t+plotH+18); e.tickMax.textContent='$'+xm;
+    e.tickYmax.setAttribute('y',Y(RNG.max)+10); e.tickYmax.textContent='$'+Math.round(RNG.max);
+    e.tickY0.setAttribute('y',y0+4);
+    e.tickYmin.setAttribute('y',Y(RNG.min)-2); e.tickYmin.textContent='$'+Math.round(RNG.min);
+    if(st.mode==='pnl' && st.prem>0){
+      const be = st.type==='call' ? st.K+st.prem : st.K-st.prem;
+      if(be>=0 && be<=xm){ e.beLine.style.display=''; e.beLabel.style.display='';
+        e.beLine.setAttribute('x1',X(be)); e.beLine.setAttribute('x2',X(be)); e.beLine.setAttribute('y1',PAD.t); e.beLine.setAttribute('y2',PAD.t+plotH);
+        e.beLabel.setAttribute('x',X(be)); e.beLabel.setAttribute('y',PAD.t-6); e.beLabel.textContent='盈亏平衡 $'+be;
+      } else { e.beLine.style.display='none'; e.beLabel.style.display='none'; }
+    } else { e.beLine.style.display='none'; e.beLabel.style.display='none'; }
+    e.spotSlider.max=xm; if(st.spot>xm){ st.spot=xm; e.spotSlider.value=xm; }
+    updateSpot();
+    if(animate){ const len=e.curve.getTotalLength(); e.curve.style.transition='none';
+      e.curve.style.strokeDasharray=len; e.curve.style.strokeDashoffset=len; e.curve.getBoundingClientRect();
+      e.curve.style.transition='stroke-dashoffset .6s ease'; e.curve.style.strokeDashoffset=0; }
+  }
+  function updateSpot(){
+    const s=st.spot, v=yv(s), y0=Y(0);
+    e.spotLine.setAttribute('x1',X(s)); e.spotLine.setAttribute('x2',X(s)); e.spotLine.setAttribute('y1',Y(v)); e.spotLine.setAttribute('y2',y0);
+    e.spotDot.setAttribute('cx',X(s)); e.spotDot.setAttribute('cy',Y(v));
+    e.spotDot.setAttribute('fill', v>0.001?'var(--green)':(v<-0.001?'var(--red)':'var(--teal)'));
+    e.spotVal.textContent=' = $'+Math.round(s);
+    const isCall=st.type==='call', itm=isCall? s>st.K : s<st.K;
+    e.decVal.textContent = itm ? '行权 Exercise' : '放弃 Expire';
+    e.valLabel.textContent = st.mode==='pnl' ? 'P&L' : 'Payoff';
+    e.valVal.textContent = (v>=0?'+$':'−$')+Math.abs(Math.round(v));
+    e.chipVal.className='chip'+(v>0.001?' pos':(v<-0.001?' neg':''));
+    narrate(s,v,isCall,itm);
+  }
+  function narrate(s,v,isCall,itm){
+    const K=st.K, side=st.side, pnl=st.mode==='pnl', gross=(isCall?Math.max(s-K,0):Math.max(K-s,0));
+    let hd='', en='';
+    if(side==='long'){
+      if(isCall){
+        if(itm){ hd='市价 Sₜ=$'+Math.round(s)+' > 行权价 $'+K+' → 行权:以 $'+K+' 买入、$'+Math.round(s)+' 卖出,毛收益 $'+gross+'。'; en='ITM: exercise, buy at K, sell at market. Payoff = Sₜ − K = '+gross+'.'; }
+        else   { hd='市价 Sₜ=$'+Math.round(s)+' ≤ 行权价 $'+K+' → 放弃行权,毛收益 $0。'; en='OTM: let it expire worthless. Payoff = 0.'; }
+      } else {
+        if(itm){ hd='市价 Sₜ=$'+Math.round(s)+' < 行权价 $'+K+' → 行权:以 $'+K+' 卖出、市场只值 $'+Math.round(s)+',毛收益 $'+gross+'。'; en='ITM put: sell at K, worth only Sₜ. Payoff = K − Sₜ = '+gross+'.'; }
+        else   { hd='市价 Sₜ=$'+Math.round(s)+' ≥ 行权价 $'+K+' → 放弃行权,毛收益 $0。'; en='OTM put: expire worthless. Payoff = 0.'; }
+      }
+      if(pnl){ hd+=' 扣掉权利金 $'+st.prem+' 后,净 P&L = '+(v>=0?'+':'−')+'$'+Math.abs(Math.round(v))+'。'; en+=' Net of premium '+st.prem+': P&L = '+Math.round(v)+'.'; }
+    } else {
+      if(itm){ hd='买方选择行权 → 你(卖方)被动履约,支出毛额 $'+gross+'。'; en='Buyer exercises; you (short) pay out '+gross+'.'; }
+      else   { hd='买方放弃 → 你(卖方)无需支付,毛额 $0。'; en='Buyer lets it expire; short pays nothing.'; }
+      if(pnl){ hd+=' 加上收到的权利金 $'+st.prem+',净 P&L = '+(v>=0?'+':'−')+'$'+Math.abs(Math.round(v))+'。'; en+=' Plus premium '+st.prem+' received: P&L = '+Math.round(v)+'.'; }
+      else   { hd+=' 卖方 payoff 恒 ≤ 0——"下行无限、上行封顶"的来源。'; en+=' Short payoff ≤ 0 → unlimited downside, capped upside.'; }
+    }
+    e.narrHd.textContent=hd; e.narrEn.textContent=en;
+  }
+  function wireSeg(segId,key){
+    const seg=$(segId);
+    seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true'); st[key]=b.dataset.v;
+      if(key==='mode') $('premWrap').style.display = st.mode==='pnl'?'':'none';
+      redraw(true);
+    }));
+  }
+  wireSeg('segType','type'); wireSeg('segSide','side'); wireSeg('segMode','mode');
+  $('kSlider').addEventListener('input',x=>{ st.K=+x.target.value; $('kVal').textContent='$'+st.K; redraw(false); });
+  $('pSlider').addEventListener('input',x=>{ st.prem=+x.target.value; $('pVal').textContent='$'+st.prem; redraw(false); });
+  e.spotSlider.addEventListener('input',x=>{ st.spot=+x.target.value; updateSpot(); });
+  let raf=null;
+  $('playBtn').addEventListener('click',()=>{
+    if(raf){ cancelAnimationFrame(raf); raf=null; $('playBtn').textContent='▶ 扫一遍'; return; }
+    $('playBtn').textContent='⏸ 停'; const xm=xMax(), dur=4200, t0=performance.now();
+    function fr(t){ const k=Math.min(1,(t-t0)/dur); st.spot=k*xm; e.spotSlider.value=Math.round(st.spot); updateSpot();
+      if(k<1){ raf=requestAnimationFrame(fr);} else { raf=null; $('playBtn').textContent='▶ 扫一遍'; } }
+    raf=requestAnimationFrame(fr);
+  });
+
+  /* ============ PANEL 2: overview ============ */
+  let ovMode='payoff';
+  function miniSVG(type,side,mode,K,prem,idx){
+    const w=360,h=250,pad={l:40,r:14,t:18,b:30}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b, xm=2*K;
+    const xs=[0,K,xm], vals=xs.map(s=>pay(type,side,s,K,prem,mode));
+    let mn=Math.min(0,...vals), mx=Math.max(0,...vals); if(mn===mx){mn-=1;mx+=1;}
+    const pd=(mx-mn)*0.16; mn-=pd; mx+=pd;
+    const Xf=s=>pad.l+(s/xm)*pw, Yf=v=>pad.t+(mx-v)/(mx-mn)*ph, y0=Yf(0);
+    const d='M '+xs.map((s,i)=>Xf(s)+' '+Yf(vals[i])).join(' L ');
+    const area=d+' L '+Xf(xm)+' '+y0+' L '+Xf(0)+' '+y0+' Z';
+    return '<svg viewBox="0 0 '+w+' '+h+'" class="mini">'
+      +'<defs><clipPath id="cp'+idx+'"><rect x="0" y="0" width="'+w+'" height="'+Math.max(0,y0)+'"/></clipPath>'
+      +'<clipPath id="cn'+idx+'"><rect x="0" y="'+y0+'" width="'+w+'" height="'+Math.max(0,h-y0)+'"/></clipPath></defs>'
+      +'<path d="'+area+'" fill="var(--green)" opacity="0.13" clip-path="url(#cp'+idx+')"/>'
+      +'<path d="'+area+'" fill="var(--red)" opacity="0.13" clip-path="url(#cn'+idx+')"/>'
+      +'<line x1="'+pad.l+'" y1="'+y0+'" x2="'+(w-pad.r)+'" y2="'+y0+'" stroke="#8A98A2" stroke-width="1.2"/>'
+      +'<line x1="'+Xf(K)+'" y1="'+pad.t+'" x2="'+Xf(K)+'" y2="'+(pad.t+ph)+'" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="4 3"/>'
+      +'<line x1="'+pad.l+'" y1="'+pad.t+'" x2="'+pad.l+'" y2="'+(pad.t+ph)+'" stroke="#C6D0D7"/>'
+      +'<path d="'+d+'" fill="none" stroke="var(--teal)" stroke-width="2.6" stroke-linejoin="round"/>'
+      +'<text x="'+Xf(K)+'" y="'+(pad.t+ph+15)+'" text-anchor="middle" class="mtick">K</text>'
+      +'<text x="'+(pad.l-5)+'" y="'+(y0+4)+'" text-anchor="end" class="mtick">0</text>'
+      +'<text x="'+(w-pad.r)+'" y="'+(pad.t+ph+15)+'" text-anchor="end" class="mtick">Sₜ</text></svg>';
+  }
+  function drawOverview(){
+    const K=150, prem=8;
+    const cfgs=[
+      {t:'call',s:'long', label:'Long Call 买入看涨', cap:'亏损封顶 = 权利金,收益无上限'},
+      {t:'call',s:'short',label:'Short Call 卖出看涨', cap:'收益封顶 = 权利金,下行无限'},
+      {t:'put', s:'long', label:'Long Put 买入看跌', cap:'亏损封顶 = 权利金,标的跌到 0 时最赚'},
+      {t:'put', s:'short',label:'Short Put 卖出看跌', cap:'收益封顶 = 权利金,标的大跌时巨亏'}
+    ];
+    $('ovGrid').innerHTML = cfgs.map((c,i)=>
+      '<div class="mini-card"><div class="mini-hd">'+c.label+'</div>'+miniSVG(c.t,c.s,ovMode,K,prem,'ov'+i)+'<div class="mini-cap">'+c.cap+'</div></div>'
+    ).join('');
+  }
+  $('ovSeg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    $('ovSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true'); ovMode=b.dataset.v; drawOverview();
+  }));
+
+  /* ============ PANEL 3: static hedge ============ */
+  const PRESETS={
+    pput:{name:'保护性看跌 Protective put', legs:[{t:'stock',side:1},{t:'put',side:1}], desc:'长股 + 长 put:下行被锁在 K(像买保险),上行不封顶。组合 = max(Sₜ, K)。'},
+    ccall:{name:'备兑看涨 Covered call', legs:[{t:'stock',side:1},{t:'call',side:-1}], desc:'长股 + 卖 call:上行封顶在 K,换取权利金收入。组合 = min(Sₜ, K)。'},
+    parity:{name:'看跌看涨平价 Put-call parity', legs:[{t:'call',side:1},{t:'put',side:-1}], desc:'长 call + 卖 put = 一份远期(直线 Sₜ − K)。这正是 C − P = S − K·e^(−rτ) 的图形来源——一个建好后永不再平衡的静态复制。'},
+    straddle:{name:'跨式 Straddle', legs:[{t:'call',side:1},{t:'put',side:1}], desc:'长 call + 长 put:赌大波动,涨跌都能赚,横盘(Sₜ≈K)最亏两份权利金。组合 = |Sₜ − K|。'}
+  };
+  let staticKey='pput', staticK=150;
+  const legName={stock:'股票',call:'call',put:'put'};
+  function legPay(leg,s,K){ if(leg.t==='stock')return leg.side*s; if(leg.t==='call')return leg.side*Math.max(s-K,0); return leg.side*Math.max(K-s,0); }
+  function drawStatic(){
+    const K=staticK, pr=PRESETS[staticKey], xm=2*K, pad={l:52,r:20,t:26,b:44}, pw=VB.w-pad.l-pad.r, ph=VB.h-pad.t-pad.b;
+    const xs=[0,K,xm];
+    const comb=xs.map(s=>pr.legs.reduce((a,l)=>a+legPay(l,s,K),0));
+    let allV=comb.slice(); pr.legs.forEach(l=>xs.forEach(s=>allV.push(legPay(l,s,K)))); allV.push(0);
+    let mn=Math.min.apply(null,allV), mx=Math.max.apply(null,allV); const pd=(mx-mn)*0.12; mn-=pd; mx+=pd;
+    const Xf=s=>pad.l+(s/xm)*pw, Yf=v=>pad.t+(mx-v)/(mx-mn)*ph, y0=Yf(0);
+    let g='';
+    g+='<line x1="'+pad.l+'" y1="'+y0+'" x2="'+(VB.w-pad.r)+'" y2="'+y0+'" stroke="#8A98A2" stroke-width="1.3"/>';
+    g+='<line x1="'+Xf(K)+'" y1="'+pad.t+'" x2="'+Xf(K)+'" y2="'+(pad.t+ph)+'" stroke="var(--amber)" stroke-width="1.3" stroke-dasharray="5 4"/>';
+    g+='<line x1="'+pad.l+'" y1="'+pad.t+'" x2="'+pad.l+'" y2="'+(pad.t+ph)+'" stroke="#C6D0D7"/>';
+    pr.legs.forEach(l=>{ const d='M '+xs.map(s=>Xf(s)+' '+Yf(legPay(l,s,K))).join(' L ');
+      g+='<path d="'+d+'" fill="none" stroke="#8A98A2" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.75"/>'; });
+    const dc='M '+xs.map((s,i)=>Xf(s)+' '+Yf(comb[i])).join(' L ');
+    g+='<path d="'+dc+'" fill="none" stroke="var(--teal)" stroke-width="3.4" stroke-linejoin="round"/>';
+    g+='<text x="'+Xf(K)+'" y="'+(pad.t+ph+16)+'" text-anchor="middle" class="klabel">K=$'+K+'</text>';
+    g+='<text x="'+(pad.l-6)+'" y="'+(y0+4)+'" text-anchor="end" class="tick">0</text>';
+    g+='<text x="'+(VB.w-pad.r)+'" y="'+(pad.t+ph+16)+'" text-anchor="end" class="axtitle">到期市价 Sₜ →</text>';
+    $('staticSvg').innerHTML=g;
+    $('staticLegend').innerHTML = pr.legs.map(l=>'<span class="leg-chip">'+(l.side>0?'+ ':'− ')+legName[l.t]+'</span>').join('')+'<span class="leg-chip combined">= 组合 payoff(实线)</span>';
+    $('staticDesc').innerHTML='<b>'+pr.name+'</b> '+pr.desc;
+  }
+  $('presetSeg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    $('presetSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true'); staticKey=b.dataset.v; drawStatic();
+  }));
+  $('skSlider').addEventListener('input',x=>{ staticK=+x.target.value; $('skVal').textContent='$'+staticK; drawStatic(); });
+
+  /* ============ mode switch ============ */
+  function setMode(m){
+    $('p1').style.display = m==='one'?'':'none';
+    $('p2').style.display = m==='over'?'':'none';
+    $('p3').style.display = m==='stat'?'':'none';
+    $('modebar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.m===m?'true':'false'));
+    if(m==='one') redraw(true);
+    if(m==='over') drawOverview();
+    if(m==='stat') drawStatic();
+  }
+  $('modebar').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+
+  redraw(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随机分析 · 本讲复习：从伊藤公式到衍生品定价</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+  :root{
+    --ink:#1a2420;          /* 墨色正文 */
+    --board:#123028;        /* 黑板绿 */
+    --board-2:#1c4638;
+    --paper:#f6f2e9;        /* 纸张暖白 */
+    --paper-2:#efe9dc;
+    --chalk:#eae4d6;        /* 粉笔白 */
+    --accent:#c2603a;       /* 朱砂红(粉笔红) */
+    --accent-2:#d99a2b;     /* 姜黄 */
+    --teal:#2f7d68;         /* 蓝绿 */
+    --rule:#c9bfa8;         /* 分隔线 */
+    --muted:#6b6455;
+    --shadow:rgba(30,25,15,.10);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Songti SC","STSong",Georgia,serif;
+    line-height:1.75; font-size:17px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:0 22px}
+
+  /* ---------- Hero ---------- */
+  header.hero{
+    background:
+      radial-gradient(120% 90% at 80% -10%, var(--board-2), var(--board) 60%);
+    color:var(--chalk);
+    padding:64px 0 52px;
+    border-bottom:3px solid var(--accent);
+    position:relative; overflow:hidden;
+  }
+  header.hero::after{
+    content:""; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(234,228,214,.035) 27px,rgba(234,228,214,.035) 28px);
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative}
+  .eyebrow{
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    font-size:12.5px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--accent-2); margin:0 0 18px;
+  }
+  header.hero h1{
+    font-size:clamp(30px,5.4vw,46px); line-height:1.12; margin:0 0 16px; font-weight:600;
+    letter-spacing:-.01em;
+  }
+  header.hero p.sub{ font-size:18px; color:#cfe0d5; margin:0; max-width:60ch }
+  .hero .chalkline{ color:var(--accent-2) }
+
+  /* ---------- Section scaffolding ---------- */
+  main{padding:20px 0 80px}
+  section{padding:40px 0 8px; border-bottom:1px solid var(--rule)}
+  section:last-child{border-bottom:none}
+  .sec-no{
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;
+    font-size:13px; letter-spacing:.2em; color:var(--accent);
+    display:block; margin-bottom:8px;
+  }
+  h2{ font-size:clamp(23px,3.6vw,30px); line-height:1.2; margin:0 0 6px; font-weight:600; letter-spacing:-.01em }
+  h3{ font-size:20px; margin:34px 0 4px; font-weight:600; color:var(--board) }
+  h4{ font-size:16.5px; margin:22px 0 2px; font-weight:600; color:var(--accent) }
+  p{margin:14px 0}
+  .lead{font-size:18.5px; color:#33403a}
+  strong{color:#0f1f1a}
+  em.term{font-style:normal; font-weight:600; color:var(--teal)}
+
+  /* ---------- Callouts ---------- */
+  .note, .key, .warn, .money{
+    border-radius:10px; padding:16px 20px; margin:22px 0;
+    border:1px solid var(--rule); background:var(--paper-2);
+  }
+  .key{ border-left:4px solid var(--accent); background:#f4ece2 }
+  .warn{ border-left:4px solid var(--accent-2); background:#f6efdb }
+  .money{ border-left:4px solid var(--teal); background:#e9f1ec }
+  .note b, .key b, .warn b, .money b{ display:block; font-size:14px; letter-spacing:.04em; margin-bottom:4px; text-transform:uppercase; font-family:"SF Mono",ui-monospace,monospace; }
+  .key b{color:var(--accent)} .warn b{color:#9a7212} .money b{color:var(--teal)}
+
+  /* ---------- Board (formula spotlight) ---------- */
+  .board{
+    background:radial-gradient(140% 120% at 30% -20%,var(--board-2),var(--board));
+    color:var(--chalk); border-radius:12px; padding:22px 24px; margin:24px 0;
+    box-shadow:0 10px 28px var(--shadow); position:relative;
+  }
+  .board .lbl{
+    font-family:"SF Mono",ui-monospace,monospace; font-size:11.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--accent-2); margin:0 0 6px;
+  }
+  .board mjx-container{color:var(--chalk)!important}
+  .board p{margin:6px 0; color:#d3e2d8; font-size:15px}
+
+  /* ---------- Step list ---------- */
+  ol.steps{counter-reset:st; list-style:none; padding:0; margin:22px 0}
+  ol.steps>li{
+    position:relative; padding:14px 0 14px 52px; border-top:1px dashed var(--rule);
+  }
+  ol.steps>li:first-child{border-top:none}
+  ol.steps>li::before{
+    counter-increment:st; content:counter(st);
+    position:absolute; left:0; top:14px;
+    width:34px; height:34px; border-radius:50%;
+    background:var(--board); color:var(--chalk);
+    display:flex; align-items:center; justify-content:center;
+    font-family:"SF Mono",ui-monospace,monospace; font-size:15px; font-weight:600;
+  }
+  ol.steps>li b{color:var(--board)}
+
+  /* ---------- Details ---------- */
+  details{border:1px solid var(--rule); border-radius:10px; margin:16px 0; background:var(--paper-2); overflow:hidden}
+  details>summary{
+    cursor:pointer; padding:14px 18px; font-weight:600; color:var(--board);
+    list-style:none; display:flex; align-items:center; gap:10px;
+  }
+  details>summary::-webkit-details-marker{display:none}
+  details>summary::before{content:"▸"; color:var(--accent); transition:transform .2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  details .body{padding:2px 18px 16px}
+
+  /* ---------- Table ---------- */
+  .tablewrap{overflow-x:auto; margin:20px 0}
+  table{border-collapse:collapse; width:100%; font-size:15.5px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top}
+  thead th{background:var(--board); color:var(--chalk); font-weight:600; font-size:14px}
+  tbody tr:nth-child(even){background:var(--paper-2)}
+
+  /* ---------- Figure ---------- */
+  figure{margin:26px 0; text-align:center}
+  figure svg{max-width:100%; height:auto; border-radius:10px; background:var(--paper-2); border:1px solid var(--rule)}
+  figcaption{font-size:14px; color:var(--muted); margin-top:10px; font-style:italic}
+
+  /* ---------- TOC ---------- */
+  nav.toc{background:var(--paper-2); border:1px solid var(--rule); border-radius:12px; padding:18px 22px; margin:28px 0}
+  nav.toc h5{margin:0 0 10px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-family:"SF Mono",monospace}
+  nav.toc ol{margin:0; padding-left:20px}
+  nav.toc li{margin:5px 0}
+  nav.toc a{color:var(--board); text-decoration:none; border-bottom:1px solid transparent}
+  nav.toc a:hover{border-bottom-color:var(--accent)}
+
+  .pill{display:inline-block; font-family:"SF Mono",monospace; font-size:12px; padding:2px 9px; border-radius:20px; background:var(--board); color:var(--chalk); letter-spacing:.05em; margin-right:6px}
+
+  footer{background:var(--board); color:#bcd0c6; padding:30px 0; font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px}
+
+  @media (max-width:560px){
+    body{font-size:16px}
+    .board{padding:16px}
+    ol.steps>li{padding-left:46px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Topics in Quantitative Finance · Lecture 2 复习</p>
+    <h1>从<span class="chalkline"> 伊藤公式 </span>到<span class="chalkline"> 衍生品定价</span></h1>
+    <p class="sub">这一讲把三件事焊在了一起：用伊藤公式解出股价模型 (GBM)、建立 SDE 与 PDE 之间的桥 (Feynman–Kac)、并用一份"赌茅台的合约"说明这些数学到底在给什么定价。</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc">
+    <h5>本讲地图</h5>
+    <ol>
+      <li><a href="#big">一、这堂课在讲什么（一句话主线）</a></li>
+      <li><a href="#itobasics">二、打底：伊藤过程 与 伊藤公式</a></li>
+      <li><a href="#gbm">三、用伊藤公式解几何布朗运动 (GBM)</a></li>
+      <li><a href="#why">四、为什么需要 SDE ↔ PDE 这座桥</a></li>
+      <li><a href="#bridge">五、这座桥的两端：期望 ↔ 倒向 PDE</a></li>
+      <li><a href="#maotai">六、茅台赌约：定价的金融含义</a></li>
+      <li><a href="#paths">七、图解：用模拟路径算期望</a></li>
+      <li><a href="#recap">八、全讲脉络与速记卡</a></li>
+      <li><a href="#nobel">九、大背景：诺奖、Black–Scholes 与 DCF 的对比</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ 1 ============ -->
+  <section id="big">
+    <span class="sec-no">01 / 主线</span>
+    <h2>这堂课在讲什么</h2>
+    <p class="lead">整堂课是一条推理链：先证明"伊藤公式能真的解出方程"，再说明"但大多数方程解不出"，于是引出一座桥把难题转移到能解的地方，最后揭示这一切的终点是给金融合约定价。</p>
+
+    <figure>
+      <svg viewBox="0 0 760 150" role="img" aria-label="本讲主线流程图">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M2 2 L8 5 L2 8" fill="none" stroke="#c2603a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <g font-family="'SF Mono',monospace" font-size="13" fill="#123028">
+          <rect x="8" y="45" width="150" height="60" rx="9" fill="#e9f1ec" stroke="#2f7d68"/>
+          <text x="83" y="70" text-anchor="middle" font-weight="700">伊藤公式</text>
+          <text x="83" y="90" text-anchor="middle" font-size="11.5" fill="#6b6455">解出 GBM</text>
+
+          <rect x="205" y="45" width="150" height="60" rx="9" fill="#f6efdb" stroke="#d99a2b"/>
+          <text x="280" y="66" text-anchor="middle" font-weight="700">但大多解不出</text>
+          <text x="280" y="86" text-anchor="middle" font-size="11.5" fill="#6b6455">需要另辟蹊径</text>
+
+          <rect x="402" y="45" width="150" height="60" rx="9" fill="#f4ece2" stroke="#c2603a"/>
+          <text x="477" y="66" text-anchor="middle" font-weight="700">SDE ↔ PDE</text>
+          <text x="477" y="86" text-anchor="middle" font-size="11.5" fill="#6b6455">Feynman–Kac 桥</text>
+
+          <rect x="599" y="45" width="153" height="60" rx="9" fill="#123028"/>
+          <text x="675" y="66" text-anchor="middle" font-weight="700" fill="#eae4d6">给合约定价</text>
+          <text x="675" y="86" text-anchor="middle" font-size="11.5" fill="#cfe0d5">= 算期望</text>
+
+          <line x1="160" y1="75" x2="201" y2="75" stroke="#c2603a" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="357" y1="75" x2="398" y2="75" stroke="#c2603a" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="554" y1="75" x2="595" y2="75" stroke="#c2603a" stroke-width="1.6" marker-end="url(#ar)"/>
+        </g>
+      </svg>
+      <figcaption>本讲主线：能解 → 大多不能解 → 造桥转移难题 → 桥的终点是定价</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ 2 · 打底 ============ -->
+  <section id="itobasics">
+    <span class="sec-no">02 / 打底</span>
+    <h2>伊藤过程 与 伊藤公式</h2>
+    <p class="lead">在解 GBM 之前，先把两件"工具"讲清楚：<strong>伊藤过程</strong>（描述随机演化的对象）和<strong>伊藤公式</strong>（对它做变量替换的规则）。后面所有推导都靠这两样。</p>
+
+    <h3>伊藤过程：趋势 + 随机，两部分</h3>
+    <p>一个东西随时间随机演化，通常拆成两块——一块确定的<em class="term">漂移</em> (drift)，一块随机的<em class="term">扩散</em> (diffusion)：</p>
+    <div class="board">
+      <p class="lbl">伊藤过程 · 微分形式</p>
+      $$dX_t=\underbrace{b_t\,dt}_{\text{漂移 · 确定趋势}}+\underbrace{\sigma_t\,dB_t}_{\text{扩散 · 随机波动}}$$
+      <p>等价的积分形式：$X_t=x+\int_0^t b_s\,ds+\int_0^t \sigma_s\,dB_s$。前一段是普通积分，后一段是伊藤积分。</p>
+    </div>
+    <ul>
+      <li><strong>漂移 $b_t$</strong>：平均往哪个方向走（如股票的长期涨跌趋势）。</li>
+      <li><strong>扩散 $\sigma_t$</strong>：随机抖动有多大（波动率）。</li>
+      <li><strong>二次变差</strong>：$d[X]_t=\sigma_t^2\,dt$。注意它一般是<strong>随机</strong>的（不像布朗运动 $d[B]_t=dt$ 是确定的）——因为 $\sigma_t$ 可以随状态变。</li>
+    </ul>
+
+    <h3>伊藤公式：随机世界的"链式法则"</h3>
+    <p>普通微积分的链式法则是 $df=f'\,dx$。但当 $x$ 换成毛躁的随机过程时，会<strong>多出一项</strong>。这就是伊藤公式：</p>
+    <div class="board">
+      <p class="lbl">伊藤公式 · 对伊藤过程 $X_t$</p>
+      $$df(t,X_t)=\underbrace{f_t\,dt+f_x\,dX_t}_{\text{像普通链式法则}}+\underbrace{\tfrac12 f_{xx}\,d[X]_t}_{\text{多出的二阶修正项}}$$
+      <p>展开即 $df=\big(f_t+\tfrac12\sigma_t^2 f_{xx}+b_t f_x\big)dt+\sigma_t f_x\,dB_t$。</p>
+    </div>
+
+    <div class="key">
+      <b>伊藤公式 = 二阶泰勒 + 一张乘法表</b>
+      本质就是把 $f$ 做<strong>二阶泰勒展开</strong> $\Delta f\approx f'\Delta x+\tfrac12 f''(\Delta x)^2$，再套用替换规则：
+      $$(dB_t)^2\rightsquigarrow dt,\qquad (dt)^2\rightsquigarrow 0,\qquad dB_t\,dt\rightsquigarrow 0$$
+    </div>
+
+    <details>
+      <summary>展开：这条公式是怎么推出来的（四步）</summary>
+      <div class="body">
+        <p><strong>核心观念</strong>：乘法表不是背的，而是"每一项相对于 $dt$ 是几阶小量"算出来的——比 $dt$ 小的扔，和 $dt$ 一样大的留。</p>
+
+        <p><b>第 1 步 · 写二元二阶泰勒展开。</b>对 $f(t,x)$，让时间和空间都变动一点，展开到二阶（纯微积分，还没随机性）：</p>
+        $$df=f_t\,dt+f_x\,dx+\tfrac12 f_{tt}(dt)^2+f_{tx}\,dt\,dx+\tfrac12 f_{xx}(dx)^2+\cdots$$
+
+        <p><b>第 2 步 · 把 $x$ 换成随机过程。</b>令 $x=X_t$，即 $dx=dX_t=b_t\,dt+\sigma_t\,dB_t$。代进去后，判断五项的去留。判断标准只有一条：<strong>相对 $dt$ 是不是更小</strong>。关键前提是那条 DNA——$dB_t\sim\sqrt{dt}$。</p>
+
+        <p><b>第 3 步 · 逐项估量级（这一步"生出"了乘法表）：</b></p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>项</th><th>量级</th><th>处置</th><th>对应乘法表</th></tr></thead>
+            <tbody>
+              <tr><td>$f_t\,dt$</td><td>$dt$</td><td>保留（基准阶）</td><td>—</td></tr>
+              <tr><td>$f_x\,dx$</td><td>含 $\sqrt{dt}$ 与 $dt$</td><td>保留</td><td>—</td></tr>
+              <tr><td>$\tfrac12 f_{tt}(dt)^2$</td><td>$(dt)^2$</td><td>比 $dt$ 高阶 → 扔</td><td>$(dt)^2\to0$</td></tr>
+              <tr><td>$f_{tx}\,dt\,dx$</td><td>$(dt)^{3/2}$</td><td>比 $dt$ 高阶 → 扔</td><td>$dt\,dB\to0$</td></tr>
+              <tr><td>$\tfrac12 f_{xx}(dx)^2$</td><td>含 $(dB)^2\sim dt$</td><td><strong>同阶 → 留</strong>，且 $(dB)^2\to dt$</td><td>$(dB)^2\to dt$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>三条替换规则，正是这张表右列的直接结果——所以说"乘法表是量级算出来的，不是硬记的"。</p>
+
+        <p><b>第 4 步 · 合并留下的项。</b>把 $dx=b_t dt+\sigma_t dB_t$ 与 $(dx)^2\to\sigma_t^2\,dt$ 代入保留项：</p>
+        $$df=f_t\,dt+f_x(b_t dt+\sigma_t dB_t)+\tfrac12 f_{xx}\,\sigma_t^2\,dt$$
+        <p>整理即得伊藤公式：</p>
+        $$df=\underbrace{\sigma_t f_x\,dB_t}_{\text{随机项}}+\underbrace{\big(f_t+b_t f_x+\tfrac12\sigma_t^2 f_{xx}\big)dt}_{\text{漂移项，含那个二阶修正}}$$
+
+        <p><strong>对比普通链式法则</strong>：若 $x$ 走普通光滑路径，则 $dx\sim dt$，第五项 $(dx)^2\sim(dt)^2$ 也变 0，就<strong>没有</strong> $\tfrac12 f_{xx}$ 项，退回普通的 $df=f_t\,dt+f_x\,dx$。<strong>唯独布朗运动因为 $dB\sim\sqrt{dt}$，让 $(dB)^2$ 升到 $dt$ 阶，第五项才活下来</strong>——这就是伊藤公式多出修正项的全部原因。</p>
+      </div>
+    </details>
+
+    <div class="warn">
+      <b>为什么二阶项不能扔（核心）</b>
+      普通量 $dx\sim dt$，平方 $(dx)^2\sim(dt)^2$ 更小，可忽略 → 没有修正项。<br>
+      但布朗增量 $dB\sim\sqrt{dt}$，平方后 $(dB)^2\sim dt$ <strong>和一阶同阶，扔不掉</strong> → 于是保留成 $\tfrac12 f_{xx}\,dt$。这就是二次变差在伊藤公式里的化身，也是随机微积分区别于普通微积分的根本。
+    </div>
+
+    <details>
+      <summary>小例子：$d(W^2)$ 怎么多出一个 $dt$</summary>
+      <div class="body">
+        <p>令 $f(W)=W^2$，则 $f'=2W,\ f''=2$。套二阶泰勒 + 替换：</p>
+        $$d(W^2)=\underbrace{2W\,dW}_{f'\,dW}+\underbrace{\tfrac12\cdot2\cdot(dW)^2}_{\frac12 f''(dW)^2}=2W\,dW+\underbrace{dt}_{\text{二阶项!}}$$
+        <p>那个多出来的 $+dt$，普通微积分 $d(x^2)=2x\,dx$ 里是没有的。下一节解 GBM，用的正是同一招（只不过 $f=\ln x$）。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section id="gbm">
+    <span class="sec-no">03 / 求解</span>
+    <h2>用伊藤公式解几何布朗运动 (GBM)</h2>
+    <p>股价模型是 <em class="term">几何布朗运动</em>，也是 Black–Scholes 的基础。目标是从微分方程解出 $X_t$ 的显式表达式。它正是上一节伊藤过程取 $b_t=\mu X_t,\ \sigma_t=\sigma X_t$ 的特例。</p>
+
+    <div class="board">
+      <p class="lbl">起点 · 股价的 SDE</p>
+      $$dX_t=\underbrace{\mu X_t\,dt}_{\text{趋势 (drift)}}+\underbrace{\sigma X_t\,dB_t}_{\text{波动 (diffusion)}}$$
+      <p>两部分都乘 $X_t$：波动大小与股价成比例（100 元时的波动比 10 元时大）。</p>
+    </div>
+
+    <h3>核心招数：对 $\ln X_t$ 用伊藤公式</h3>
+    <p>为什么取对数？因为方程里到处是 $X_t$ 相乘，<strong>对数能把乘法结构拆成加法</strong>，算完特别干净。设 $f(x)=\ln x$，则 $f'(x)=\dfrac1x,\ f''(x)=-\dfrac1{x^2}$。</p>
+
+    <ol class="steps">
+      <li><b>套伊藤公式</b>（一阶项 + 二阶修正项）：
+        $$d\ln X_t=f'(X_t)\,dX_t+\tfrac12 f''(X_t)(dX_t)^2=\frac1{X_t}dX_t-\frac1{2X_t^2}(dX_t)^2$$
+      </li>
+      <li><b>算第一项</b>：代入 $dX_t$，$X_t$ 约掉 →
+        $$\frac1{X_t}(\mu X_t dt+\sigma X_t dB_t)=\mu\,dt+\sigma\,dB_t$$
+      </li>
+      <li><b>算 $(dX_t)^2$</b>（用乘法表 $(dB)^2\to dt,\ (dt)^2\to0,\ dt\,dB\to0$）：
+        $$(dX_t)^2=\sigma^2 X_t^2\,(dB_t)^2=\sigma^2 X_t^2\,dt$$
+      </li>
+      <li><b>算第二项</b>：
+        $$-\frac1{2X_t^2}\cdot\sigma^2 X_t^2\,dt=-\frac{\sigma^2}{2}\,dt$$
+      </li>
+      <li><b>合并</b>，得到对数的微分：
+        $$d\ln X_t=\Big(\mu-\frac{\sigma^2}{2}\Big)dt+\sigma\,dB_t$$
+      </li>
+      <li><b>两边积分</b>（$0$ 到 $t$），再取指数解出 $X_t$。</li>
+    </ol>
+
+    <div class="board">
+      <p class="lbl">最终解 · 几何布朗运动</p>
+      $$\boxed{\,X_t=X_0\,e^{\left(\mu-\frac{\sigma^2}{2}\right)t+\sigma B_t}\,}$$
+      <p>指数上是正态 ($\sigma B_t$)，所以 $X_t$ 服从<strong>对数正态分布</strong>——"取对数变正态，故名 log-normal"。</p>
+    </div>
+
+    <div class="key">
+      <b>关键注释 · 那个 −σ²/2 从哪来</b>
+      它就是伊藤公式的二阶修正项。普通微积分算 $\ln$ 不会有它；正因为布朗运动 $(dB)^2\to dt$ 不能忽略，才凭空多出这一项。这是"随机版链式法则"和普通链式法则唯一的差别。
+    </div>
+
+    <details>
+      <summary>为什么这一步这么重要？</summary>
+      <div class="body">
+        <p>GBM 是<strong>极少数能写出漂亮闭式解</strong>的随机微分方程之一。伊藤公式在这里不是抽象理论，而是<strong>解方程的实用工具</strong>。也正因为 GBM 有闭式解，它才成了整个 Black–Scholes 期权定价框架的地基。下一节会看到：绝大多数方程没这么幸运，于是需要另想办法。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section id="why">
+    <span class="sec-no">04 / 动机</span>
+    <h2>为什么需要 SDE ↔ PDE 这座桥</h2>
+    <p class="lead">上一节的漂亮结果是<strong>特例</strong>。老师反复强调：大多数随机微分方程<strong>解不出</strong>这么干净的闭式解。那怎么办？只有两条路。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>路线</th><th>做法</th><th>什么时候用</th></tr></thead>
+        <tbody>
+          <tr><td><b>模拟</b> (simulation)</td><td>跑很多条随机路径，取平均</td><td>计算机强大的今天，主流做法</td></tr>
+          <tr><td><b>变成 PDE</b></td><td>转成偏微分方程，用成熟的 PDE 理论解</td><td>过去 PDE 理论更成熟时的主流</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>历史小注</b>
+      过去偏微分方程 (PDE) 的理论比随机微分方程 (SDE) 成熟得多，所以人们用 PDE 去研究 SDE 的性质；如今计算机强大，反过来常用模拟去解复杂 PDE。<strong>无论哪个方向，都要靠这座桥。</strong>而搭桥的关键工具，正是伊藤公式。
+    </div>
+    <p>老师原话的意思：这个连接"不只把 SDE 连到 PDE（那已经很重要），后面还会把它连到最优控制问题"。所以这座桥是后续很多内容的总枢纽。</p>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section id="bridge">
+    <span class="sec-no">05 / 核心</span>
+    <h2>桥的两端：期望 ↔ 倒向 PDE</h2>
+    <p>这座桥叫 <em class="term">Feynman–Kac 公式</em>。它说：一个关于随机过程的<strong>期望</strong>（左端，可模拟），恰好等于一个<strong>偏微分方程</strong>的解（右端，可用 PDE 方法）。</p>
+
+    <h3>左端：带期望的 SDE</h3>
+    <div class="board">
+      <p class="lbl">左端 · 随机过程 + 期望</p>
+      $$dX_t=\mu(t,X_t)\,dt+\sigma(t,X_t)\,dW_t,\qquad X_0=x$$
+      $$u(t,x)=\mathbb{E}\Big[\underbrace{g(X_T)}_{\text{终值报酬}}+\int_t^T \underbrace{h(s,X_s)}_{\text{一路累积}}ds\ \Big|\ X_t=x\Big]$$
+    </div>
+    <ul>
+      <li><strong>$g(X_T)$</strong>：到期时 $t=T$ 的<em class="term">终值报酬</em> (terminal reward)——就是合约到期时按什么规则付钱。</li>
+      <li><strong>$\int_t^T h\,ds$</strong>：路上一直在累积的东西，比如商品的<em class="term">持有成本</em> (carrying cost)。</li>
+      <li><strong>条件 $X_t=x$</strong>：已知从时刻 $t$、价格 $x$ 出发。</li>
+    </ul>
+
+    <h3>右端：倒向 PDE + 终值条件</h3>
+    <div class="board">
+      <p class="lbl">右端 · Feynman–Kac PDE</p>
+      $$\frac{\partial u}{\partial t}+\frac{\sigma^2}{2}\,u_{xx}+\mu\,u_x=0,\qquad u(T,x)=g(x)$$
+    </div>
+
+    <div class="key">
+      <b>为什么叫「倒向」(backward)</b>
+      自然科学通常"<strong>从现在预测未来</strong>"（forward）；但金融是"<strong>从未来的 payoff 倒推现在的价格</strong>"（backward）。你先知道到期时值多少（终值条件 $u(T,x)=g(x)$），再往回解出现在值多少 $u(t,x)$。
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 720 200" role="img" aria-label="SDE与PDE双向等价示意">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M2 2 L8 5 L2 8" fill="none" stroke="#c2603a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <rect x="20" y="35" width="300" height="130" rx="12" fill="#e9f1ec" stroke="#2f7d68"/>
+        <rect x="400" y="35" width="300" height="130" rx="12" fill="#f4ece2" stroke="#c2603a"/>
+        <g font-family="'SF Mono',monospace" fill="#123028">
+          <text x="170" y="62" text-anchor="middle" font-size="14" font-weight="700">左端：SDE + 期望</text>
+          <text x="170" y="92" text-anchor="middle" font-size="12.5" fill="#2f7d68">跑很多路径求平均</text>
+          <text x="170" y="116" text-anchor="middle" font-size="12.5" fill="#6b6455">（蒙特卡洛模拟）</text>
+          <text x="170" y="144" text-anchor="middle" font-size="13">E[ g(X_T) + ∫h ]</text>
+
+          <text x="550" y="62" text-anchor="middle" font-size="14" font-weight="700">右端：倒向 PDE</text>
+          <text x="550" y="92" text-anchor="middle" font-size="12.5" fill="#c2603a">从终值条件往回解</text>
+          <text x="550" y="116" text-anchor="middle" font-size="12.5" fill="#6b6455">（偏微分方程理论）</text>
+          <text x="550" y="144" text-anchor="middle" font-size="13">u_t + ½σ²u_xx + μu_x = 0</text>
+        </g>
+        <line x1="325" y1="88" x2="395" y2="88" stroke="#c2603a" stroke-width="1.8" marker-end="url(#ar2)"/>
+        <line x1="395" y1="112" x2="325" y2="112" stroke="#c2603a" stroke-width="1.8" marker-end="url(#ar2)"/>
+        <text x="360" y="30" text-anchor="middle" font-family="'SF Mono',monospace" font-size="12" fill="#c2603a" font-weight="700">相等</text>
+      </svg>
+      <figcaption>Feynman–Kac：同一个量 $u(t,x)$，左边用模拟算、右边解 PDE 算，两者恒等</figcaption>
+    </figure>
+
+    <details>
+      <summary>证明的直觉（一句话版）</summary>
+      <div class="body">
+        <p>对 $u(t,X_t)$ 用<strong>伊藤公式</strong>，利用 PDE 恰好把有限变差（$dt$）部分消掉，只剩下鞅（$dW$）部分；两边取期望，鞅部分期望为 0，再代入终值条件 $u(T,x)=g(x)$，就得到 $u(t,x)=\mathbb{E}[g(X_T)\mid X_t=x]$。所有 Feynman–Kac 的证明都是这个套路——伊藤公式再一次当发动机。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section id="maotai">
+    <span class="sec-no">06 / 金融含义</span>
+    <h2>茅台赌约：这个期望到底在算什么</h2>
+    <p class="lead">老师把抽象的期望讲成了一份真实合约，一下就具体了。</p>
+
+    <div class="money">
+      <b>合约（老师的例子）</b>
+      一个月后：如果<strong>茅台股价 &gt; 150</strong>，我给你 1 元；如果 <strong>&lt; 150</strong>，你给我 1 元。
+    </div>
+
+    <p>这个"$+1$ 或 $-1$"就是 payoff 函数 $g(X_T)$——只有两种结果，画出来是一个在 150 处跳变的阶梯：</p>
+
+    <figure>
+      <svg viewBox="0 0 520 220" role="img" aria-label="茅台赌约的payoff阶梯函数">
+        <g font-family="'SF Mono',monospace" font-size="13" fill="#123028">
+          <!-- axes -->
+          <line x1="60" y1="180" x2="480" y2="180" stroke="#6b6455" stroke-width="1.4"/>
+          <line x1="270" y1="30" x2="270" y2="195" stroke="#6b6455" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <text x="470" y="200" text-anchor="end" fill="#6b6455">股价 $X_T$</text>
+          <text x="278" y="205" fill="#6b6455">150</text>
+          <!-- payoff steps -->
+          <line x1="60" y1="150" x2="270" y2="150" stroke="#c2603a" stroke-width="3"/>
+          <line x1="270" y1="70" x2="470" y2="70" stroke="#2f7d68" stroke-width="3"/>
+          <circle cx="270" cy="150" r="4" fill="#fff" stroke="#c2603a" stroke-width="2"/>
+          <circle cx="270" cy="70" r="4" fill="#2f7d68"/>
+          <text x="150" y="140" text-anchor="middle" fill="#c2603a" font-weight="700">−1 元</text>
+          <text x="150" y="168" text-anchor="middle" font-size="11" fill="#6b6455">（跌破 150，你付钱）</text>
+          <text x="380" y="60" text-anchor="middle" fill="#2f7d68" font-weight="700">+1 元</text>
+          <text x="380" y="90" text-anchor="middle" font-size="11" fill="#6b6455">（涨过 150，你收钱）</text>
+          <text x="60" y="40" fill="#123028" font-weight="700">payoff $g(X_T)$</text>
+        </g>
+      </svg>
+      <figcaption>payoff 只有两种可能：$+1$ 或 $-1$，在 $X_T=150$ 处跳变</figcaption>
+    </figure>
+
+    <div class="key">
+      <b>核心洞察 · 公平价格 = 期望</b>
+      既然这是个<strong>公平游戏</strong>，那么这份合约现在的<strong>公平价格 = payoff 的期望值</strong>：
+      $$\text{合约价格}= \mathbb{E}[\,g(X_T)\mid X_0=x\,]$$
+      这就是那个期望的金融意义——<strong>给衍生品合约定价，就是算 payoff 的期望</strong>。你学的整套随机分析，终点就是这个。
+    </div>
+
+    <h4>那个 ∫h dt 是什么：持有成本</h4>
+    <p>如果合约标的是<strong>商品</strong>（比如石油），持有它需要仓储、有成本，这叫 <em class="term">carrying cost</em>。$\int_t^T h\,ds$ 就是沿价格路径累积的这个成本。股票通常没有，但商品期货有——所以那一项在商品定价里不能省。</p>
+
+    <div class="note">
+      <b>连到之前学的概念</b>
+      <span class="pill">contract</span>合约就是这份"赌约"本身；<span class="pill">underlying</span>标的是茅台股价 $X_t$（用 GBM 建模）；这份 +1/−1 的赌约是一种最简单的 <span class="pill">option</span> 型 payoff。整条链：标的随机波动 → 算 payoff 期望 → 得到合约公平价。
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section id="paths">
+    <span class="sec-no">07 / 图解</span>
+    <h2>用模拟路径算期望</h2>
+    <p>老师画的那张"从一点长出很多条路径"的图，讲的就是<strong>怎么用模拟算这个期望</strong>——期望，就是把所有可能路径的结果平均掉。</p>
+
+    <figure>
+      <svg viewBox="0 0 560 300" role="img" aria-label="从起点模拟多条价格路径到期取payoff再平均">
+        <g font-family="'SF Mono',monospace" font-size="12.5">
+          <!-- axes -->
+          <line x1="60" y1="260" x2="520" y2="260" stroke="#6b6455" stroke-width="1.4"/>
+          <text x="512" y="280" text-anchor="end" fill="#6b6455">时间 t</text>
+          <line x1="60" y1="40" x2="60" y2="260" stroke="#6b6455" stroke-width="1.4"/>
+          <text x="52" y="46" text-anchor="end" fill="#6b6455">价格 x</text>
+          <text x="60" y="278" text-anchor="middle" fill="#6b6455">t=0</text>
+          <!-- terminal wall -->
+          <line x1="470" y1="40" x2="470" y2="260" stroke="#123028" stroke-width="1.6"/>
+          <text x="470" y="278" text-anchor="middle" fill="#123028" font-weight="700">t=T</text>
+          <!-- threshold -->
+          <line x1="60" y1="120" x2="470" y2="120" stroke="#6b6455" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="66" y="114" fill="#6b6455">150</text>
+          <!-- start point -->
+          <circle cx="60" cy="185" r="5" fill="#123028"/>
+          <text x="42" y="200" fill="#123028">x</text>
+          <!-- path 1 (ends up, +1) green -->
+          <path d="M60 185 Q160 160 210 150 T320 110 T410 95 L470 88" fill="none" stroke="#2f7d68" stroke-width="1.8"/>
+          <text x="486" y="92" fill="#2f7d68" font-weight="700">+1</text>
+          <!-- path 2 (ends up, +1) teal2 -->
+          <path d="M60 185 Q150 175 200 160 T310 130 T400 100 L470 100" fill="none" stroke="#4a9d86" stroke-width="1.5" opacity=".8"/>
+          <text x="486" y="104" fill="#2f7d68">+1</text>
+          <!-- path 3 (ends down, -1) accent -->
+          <path d="M60 185 Q150 200 210 210 T330 200 T420 175 L470 165" fill="none" stroke="#c2603a" stroke-width="1.8"/>
+          <text x="486" y="169" fill="#c2603a" font-weight="700">−1</text>
+          <!-- path 4 (ends down, -1) accent2 -->
+          <path d="M60 185 Q140 190 190 195 T300 215 T410 200 L470 190" fill="none" stroke="#d99a2b" stroke-width="1.5" opacity=".85"/>
+          <text x="486" y="194" fill="#c2603a">−1</text>
+        </g>
+      </svg>
+      <figcaption>从起点 $x$ 模拟大量路径，看每条到期落在 150 上（$+1$）还是下（$-1$），全部平均 = 期望 = 合约价</figcaption>
+    </figure>
+
+    <div class="note">
+      <b>期望 = 路径平均</b>
+      每条路径到期得到一个 payoff（$+1$ 或 $-1$）；若有持有成本，就沿每条路径算 $\int_t^T h\,ds$ 加上去。把成千上万条路径的结果<strong>平均掉</strong>，就是那个期望，也就是合约价格。这就是蒙特卡洛定价。
+    </div>
+
+    <p>老师最后"变得更 aggressive"：不只从 $t=0$ 出发，而是从<strong>任意时刻 $t$、任意价格 $x$</strong> 出发。这样得到的不再是一个数，而是一整个函数 $u(t,x)$——正好对应右端 PDE 的解。这就把"模拟"和"解 PDE"在同一个 $u(t,x)$ 上对齐了。</p>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section id="recap">
+    <span class="sec-no">08 / 收束</span>
+    <h2>全讲脉络与速记卡</h2>
+
+    <h3>一条链读下来</h3>
+    <div class="board">
+      <p class="lbl">脉络</p>
+      <p style="font-size:15.5px;line-height:2">
+        伊藤公式解出 GBM &nbsp;→&nbsp; 得到少数有闭式解的模型<br>
+        →&nbsp; 但大多数 SDE 解不出，需要 SDE↔PDE 的桥<br>
+        →&nbsp; Feynman–Kac：期望 = 倒向 PDE 的解<br>
+        →&nbsp; 金融含义：期望 = 合约的公平价格（茅台赌约）<br>
+        →&nbsp; 算法：模拟大量路径求平均，或解 PDE
+      </p>
+    </div>
+
+    <h3>速记卡</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>概念</th><th>一句话</th></tr></thead>
+        <tbody>
+          <tr><td><b>GBM 解</b></td><td>$X_t=X_0 e^{(\mu-\sigma^2/2)t+\sigma B_t}$，对数正态；$-\sigma^2/2$ 是伊藤修正项</td></tr>
+          <tr><td><b>取 ln 的原因</b></td><td>把乘法结构变加法，方程立刻变简单</td></tr>
+          <tr><td><b>为何要桥</b></td><td>多数 SDE 无闭式解，靠 SDE↔PDE 转移到能解的地方</td></tr>
+          <tr><td><b>Feynman–Kac</b></td><td>$\mathbb{E}[g(X_T)\mid X_t=x]=u(t,x)$，$u$ 解倒向 PDE</td></tr>
+          <tr><td><b>倒向 (backward)</b></td><td>金融从未来 payoff 倒推现在价格，与自然科学的正向相反</td></tr>
+          <tr><td><b>期望的金融义</b></td><td>公平游戏下，合约价格 = payoff 的期望</td></tr>
+          <tr><td><b>carrying cost</b></td><td>$\int h\,ds$，持有商品的成本，沿路径累积</td></tr>
+          <tr><td><b>期望 = 路径平均</b></td><td>模拟大量路径、各取 payoff、平均掉，即蒙特卡洛定价</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <b>一句话记住整堂课</b>
+      伊藤公式是发动机：它解出了 GBM，也证明了 Feynman–Kac；而 Feynman–Kac 把"给合约定价（算期望）"和"解偏微分方程"变成同一件事——这就是为什么随机分析是量化金融的语言。
+    </div>
+  </section>
+
+  <!-- ============ 9 · 大背景 ============ -->
+  <section id="nobel">
+    <span class="sec-no">09 / 大背景</span>
+    <h2>诺奖、Black–Scholes 与 DCF 的对比</h2>
+    <p class="lead">你这堂课学的这套东西不是纸上练习——它拿过诺贝尔经济学奖，而且彻底改变了"资产该值多少钱"这个问题的答法。放在更大的背景里看，能明白它为什么重要。</p>
+
+    <h3>诺奖：给衍生品定价的方法</h3>
+    <p><span class="pill">1997</span>诺贝尔经济学奖授予 <strong>Robert Merton</strong> 和 <strong>Myron Scholes</strong>，表彰他们（与已故的 <strong>Fischer Black</strong> 合作）"<strong>提出了一种为衍生品定价的新方法</strong>"。核心成果就是 1973 年发表的 <em class="term">Black–Scholes 期权定价公式</em>。</p>
+
+    <div class="note">
+      <b>为什么 Fischer Black 没得奖</b>
+      诺奖不追授给已故者。Black 于 1995 年去世，比颁奖早两年；Scholes 在获奖感言里说，如果 Black 还在世，毫无疑问会是共同得主。所以这套东西常被称为 <strong>Black–Scholes–Merton</strong>。
+    </div>
+
+    <div class="key">
+      <b>这跟你学的数学什么关系</b>
+      Black–Scholes 的推导，正是<strong>你这堂课全部工具的实战</strong>：用<strong>几何布朗运动</strong>建模股价（第 3 节），用<strong>伊藤公式</strong>做变换（第 2 节），用 <strong>SDE↔PDE（Feynman–Kac）</strong> 把定价变成解偏微分方程（第 5 节），最终把期权价格写成 payoff 的期望（第 6 节）。诺奖委员会特别指出：他们的方法"深深得益于随机微分方程理论"——也就是你正在学的随机分析。
+    </div>
+
+    <h3>和传统 DCF 的对比：两种"定价"世界观</h3>
+    <p>在 Black–Scholes 之前，给资产估值的主流工具是 <em class="term">DCF（折现现金流，Discounted Cash Flow）</em>。把它和衍生品定价并排看，能看清后者到底新在哪。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>维度</th><th>DCF（传统估值）</th><th>衍生品定价（Black–Scholes / 本讲）</th></tr></thead>
+        <tbody>
+          <tr><td><b>核心思想</b></td><td>把未来现金流按某折现率折回现在，加总</td><td>标的随机演化，价格 = payoff 的（风险中性）期望</td></tr>
+          <tr><td><b>未来怎么处理</b></td><td>预测一条"最可能"的现金流路径</td><td>考虑<strong>所有可能路径</strong>并加权平均（期望）</td></tr>
+          <tr><td><b>随机性</b></td><td>基本忽略，塞进一个折现率里</td><td>随机性是<strong>核心</strong>：靠 $\sigma$、布朗运动显式建模</td></tr>
+          <tr><td><b>数学工具</b></td><td>等比数列求和、现值公式</td><td>随机微积分：伊藤公式、SDE、Feynman–Kac</td></tr>
+          <tr><td><b>折现率从哪来</b></td><td>主观假设（WACC 等），争议大</td><td>由无套利 + 风险中性测度<strong>推导</strong>出来</td></tr>
+          <tr><td><b>擅长对象</b></td><td>股票、公司、项目等"多头资产"</td><td>期权等 payoff <strong>非线性/带选择权</strong>的合约</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="money">
+      <b>一句话说清区别</b>
+      DCF 问的是"这串现金流<strong>平均</strong>值多少"；Black–Scholes 问的是"在一个<strong>无套利</strong>的市场里，能<strong>复制</strong>出这份合约 payoff 的对冲组合值多少"。前者靠预测 + 折现，后者靠随机建模 + 无套利。DCF 面对期权那种"涨了才行权、跌了就放弃"的<strong>不对称 payoff</strong> 会失灵——因为它只算一条平均路径，抓不住<strong>凸性</strong>带来的价值；而 Black–Scholes 靠遍历所有路径的期望，天然处理了它。
+    </div>
+
+    <details>
+      <summary>为什么 DCF 处理不了期权（凸性）</summary>
+      <div class="body">
+        <p>期权的 payoff 是<strong>弯的（凸的）</strong>：涨了赚很多、跌了最多损失权利金。DCF 用"一条平均路径 + 折现"，等于只看了标的的平均走势，<strong>把波动性抹平了</strong>——但期权的价值恰恰来自波动（还记得伊藤公式里那个 $\tfrac12\sigma^2 f_{xx}$ 波动贡献项吗？）。Black–Scholes 通过对<strong>所有</strong>路径取期望，把这个凸性收益算了进来，这正是它超越 DCF 的地方，也是它值一个诺奖的原因。</p>
+      </div>
+    </details>
+
+    <div class="warn">
+      <b>放进大图景</b>
+      你现在学的每一块——布朗运动、伊藤公式、SDE、Feynman–Kac——都是通向 Black–Scholes 这座里程碑的台阶。它把"金融资产估值"从 DCF 那种<strong>靠预测和主观折现率</strong>的手艺，升级成了<strong>靠随机建模和无套利原理</strong>的科学，并因此拿下 1997 年诺贝尔经济学奖。这就是这门课的终点，也是它的意义。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>随机分析速成 · Lecture 2 复习讲义</span>
+    <span>伊藤公式 · Feynman–Kac · 衍生品定价</span>
+  </div>
+</footer>
+
+</body>
+</html>

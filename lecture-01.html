@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 01 · 金融市场与基础 | 量化金融专题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex:{inlineMath:[['$','$']], displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+  :root{
+    --paper:#F4F6F8; --card:#FFFFFF; --ink:#1B2733; --muted:#5A6672;
+    --teal:#0F5876; --teal-soft:#E3EEF4; --teal-line:#BCD6E4;
+    --amber:#A9640B; --amber-soft:#FBEFDC; --amber-line:#EAD3A8;
+    --green:#1E8A5B; --green-soft:#E1F1E8; --red:#B23A48;
+    --border:#DDE3E8; --board:#12354A; --board-2:#0E2A3C;
+    --shadow:0 1px 2px rgba(27,39,51,.05),0 8px 22px rgba(27,39,51,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Inter",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75; font-size:16.5px; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:800px; margin:0 auto; padding:0 22px}
+
+  /* topbar */
+  .topbar{position:sticky; top:0; z-index:20;
+    background:rgba(244,246,248,.86); backdrop-filter:saturate(1.4) blur(8px);
+    border-bottom:1px solid var(--border)}
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; height:48px}
+  .topbar a.back{font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-weight:600;
+    color:var(--teal); text-decoration:none; letter-spacing:.02em}
+  .topbar a.back:hover{color:var(--amber)}
+  .topbar .pg{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted)}
+
+  /* hero */
+  header.hero{padding:52px 0 30px; border-bottom:1px solid var(--border)}
+  .hero .eyebrow{font-family:"IBM Plex Mono",monospace; font-size:12.5px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--teal); font-weight:600; margin:0 0 14px}
+  .hero h1{font-family:"Newsreader",serif; font-weight:500; font-size:clamp(30px,5.5vw,44px);
+    line-height:1.12; margin:0; letter-spacing:-.01em}
+  .hero h1 em{font-style:italic; color:var(--teal)}
+  .hero .sub{color:var(--muted); font-size:15px; margin:12px 0 0; max-width:60ch}
+
+  main{padding:14px 0 70px}
+
+  h2{font-family:"Newsreader",serif; font-weight:600; font-size:clamp(23px,4vw,30px);
+    line-height:1.2; margin:52px 0 4px; padding-top:26px; border-top:1px solid var(--border);
+    letter-spacing:-.01em}
+  main > h2:first-child{border-top:none; padding-top:0; margin-top:20px}
+  h3{font-family:"Newsreader",serif; font-weight:600; font-size:20px; margin:32px 0 4px; color:var(--ink)}
+  h4{font-size:15.5px; margin:22px 0 2px; font-weight:700; color:var(--teal);
+    font-family:"Inter",sans-serif}
+  p{margin:14px 0}
+  a{color:var(--teal)}
+  strong{color:#0E212E; font-weight:700}
+  em{font-style:italic}
+  ul,ol{margin:14px 0; padding-left:24px}
+  li{margin:6px 0}
+  hr{border:none; border-top:1px solid var(--border); margin:38px 0}
+
+  /* callouts from blockquote */
+  blockquote{margin:20px 0; padding:14px 18px; border-radius:12px;
+    border:1px solid var(--border); background:var(--card); box-shadow:var(--shadow)}
+  blockquote p{margin:6px 0; font-size:15px}
+  blockquote p:first-child{margin-top:0} blockquote p:last-child{margin-bottom:0}
+  blockquote.eg{background:var(--teal-soft); border-color:var(--teal-line); border-left:4px solid var(--teal)}
+  blockquote.key{background:var(--amber-soft); border-color:var(--amber-line); border-left:4px solid var(--amber)}
+  blockquote.note{border-left:4px solid var(--muted)}
+
+  /* display formula card */
+  .eq{background:var(--teal-soft); border:1px solid var(--teal-line); border-radius:12px;
+    padding:12px 16px; margin:20px 0; text-align:center; overflow-x:auto}
+  .eq mjx-container{margin:0 !important}
+
+  /* tables */
+  .tw{overflow-x:auto; margin:20px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; background:var(--card);
+    border:1px solid var(--border); border-radius:12px; overflow:hidden}
+  th,td{padding:10px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--border)}
+  th{background:var(--teal-soft); color:var(--teal); font-weight:600;
+    font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.04em;
+    text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td strong{color:var(--teal)}
+
+  /* code */
+  pre{background:#0E2A3C; color:#DCE7EC; border-radius:12px; padding:16px 18px;
+    overflow-x:auto; margin:20px 0; font-size:13.5px; line-height:1.6;
+    box-shadow:var(--shadow)}
+  pre code{font-family:"IBM Plex Mono",ui-monospace,monospace; background:none; padding:0; color:inherit}
+  code{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.92em;
+    background:var(--teal-soft); color:var(--teal); padding:1.5px 6px; border-radius:6px}
+
+  footer{border-top:1px solid var(--border); margin-top:20px; padding:24px 0 46px;
+    color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:12px;
+    display:flex; flex-wrap:wrap; gap:6px 20px; justify-content:space-between}
+
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap">
+    <a class="back" href="index.html">← 学习门户</a>
+    <span class="pg">Lecture 01 / Notes</span>
+  </div></div>
+
+  <header class="hero"><div class="wrap">
+    <p class="eyebrow">LSE · Lecture 01 · 六章</p>
+    <h1>金融市场与<em>基础</em></h1>
+    <p class="sub">金融市场与产品 · 金融工程与量化 · 资产定价理论 · 无套利与 FTAP · DeFi 与 AMM · Python 入门（含各章中英术语表）</p>
+  </div></header>
+
+  <main class="wrap">
+<blockquote class="eg">
+<p>课程:Tai-Ho Wang,Summer 2026
+说明:逐章学习,逐章补充。每个新概念第一次出现时给出定义 + 人话例子。</p>
+</blockquote>
+<hr/>
+<h2>第一章:金融市场与金融产品</h2>
+<h3>1.1 什么是金融市场</h3>
+<p><strong>定义</strong>:金融市场是买卖双方交易各类金融资产(股票、债券、货币、衍生品等)的场所,特点是价格公开透明、有基本的交易规则和费用规范,价格最终由市场供需决定。</p>
+<p><strong>人话例子</strong>:可以把它想象成菜市场,只不过摊位上卖的不是白菜萝卜,而是股票、债券这类"纸面资产"。你在证券账户里买苹果公司(AAPL)的股票,本质上就是在"股票市场"这个金融市场里完成了一笔交易。</p>
+<h3>1.2 金融市场的分类</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>人话例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>资本市场 Capital market</strong></td>
+<td>企业/政府融资的市场,分为<strong>债券市场</strong>(bond market)和<strong>股票市场</strong>(equity market)</td>
+<td>苹果公司发债 = 找大家借钱,承诺还本付息;苹果上市卖股票 = 把公司所有权切成小块卖给大家</td>
+</tr>
+<tr>
+<td><strong>衍生品市场 Derivative market</strong></td>
+<td>交易的不是资产本身,而是"挂钩"资产价格的合约</td>
+<td>你买的不是苹果股票,而是"未来某天以约定价格买苹果股票的权利"</td>
+</tr>
+<tr>
+<td><strong>外汇/银行间市场 ForEx &amp; interbank market</strong></td>
+<td>货币互相兑换、银行之间互相拆借资金的市场</td>
+<td>出国换汇、银行间隔夜拆借利率</td>
+</tr>
+<tr>
+<td><strong>一级市场 Primary market</strong></td>
+<td>新证券<strong>第一次</strong>发行的地方</td>
+<td>就像"新车出厂直卖":公司 IPO 首次公开发行股票</td>
+</tr>
+<tr>
+<td><strong>二级市场 Secondary market</strong></td>
+<td>投资者之间互相买卖<strong>已发行</strong>证券,不是从发行方手里买</td>
+<td>就像"二手车市场":车主之间互相转手,和厂商无关</td>
+</tr>
+<tr>
+<td><strong>OTC 场外交易市场</strong></td>
+<td>不在正规交易所撮合,交易双方私下直接谈成</td>
+<td>两家银行私下签一份互换合约,没有"交易所"这个中间人</td>
+</tr>
+<tr>
+<td><strong>第三、第四市场</strong></td>
+<td>更细分的场外交易:第三市场是经纪商与机构间的场外交易;第四市场是机构之间直接交易,连经纪商都跳过</td>
+<td>大机构之间"私了",省掉中间商差价</td>
+</tr>
+<tr>
+<td><strong>去中心化交易所 DeExs</strong></td>
+<td>不需要中心化机构撮合,靠区块链和智能合约自动完成交易</td>
+<td>后面 AMM 章节会展开讲</td>
+</tr>
+<tr>
+<td><strong>预测市场 Prediction market</strong></td>
+<td>人们对某个事件结果下注/买卖合约的市场</td>
+<td>例如"某候选人是否会赢得选举"这种事件,可以在 Polymarket 这类平台上买卖对应合约</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="key">
+<p><strong>本课程范围</strong>:只重点覆盖股票市场,以及去中心化交易所里的"流动性池"(liquidity pool,后面会讲)。</p>
+</blockquote>
+<h3>1.3 金融产品的分类</h3>
+<p><strong>基础/标的资产(Primary / Underlying)</strong>——这些是"原生"的资产,价值不依赖别的东西:</p>
+<ul>
+<li><strong>股票 Equity</strong>:公司所有权的一部分。买 1 股苹果股票,就相当于拥有苹果公司极小极小的一部分所有权。</li>
+<li><strong>固定收益 Fixed income</strong>:债券类产品,发行方承诺按期支付利息和本金。例如买国债,你就是在借钱给政府,政府按约定付利息。</li>
+<li><strong>商品 Commodity</strong>:实实在在的实物资产,如黄金、原油、大豆。</li>
+<li><strong>信用 Credit</strong>:和借款人"能不能按时还钱"这个风险相关的产品。</li>
+<li><strong>加密货币/代币 Cryptocurrency or token</strong>:比特币、以太坊等。</li>
+</ul>
+<p><strong>衍生品(Secondary / Derivatives)</strong>——价值"衍生"自上面这些标的资产,自己并不独立存在:</p>
+<ul>
+<li><strong>远期与期货 Forward and futures</strong>:双方约定未来某天以约定价格买卖某资产。</li>
+<li><em>人话例子</em>:农民和面包厂提前约定"三个月后我以每吨 2000 元的价格卖小麦给你",不管到时候市场价涨跌,都按这个约定价交易——这就是一份<strong>远期合约</strong>。<strong>期货</strong>则是这种合约的标准化版本,可以在交易所上市买卖。</li>
+<li><strong>期权 Options</strong>:赋予买方"权利、但非义务",在未来以约定价格买卖某资产。</li>
+<li><em>人话例子</em>:你花 10 元买了一个权利——一个月后可以用 100 元买入某只股票。到时候股票涨到 150 元,你行使权利净赚 40 元(150 − 100 − 10);如果跌到 80 元,你就选择放弃这个权利,只损失最初的 10 元——这就是期权"权利而非义务"的含义。</li>
+<li><strong>互换 Swaps</strong>:双方交换未来一系列现金流。</li>
+<li><em>人话例子</em>:最常见的"利率互换"——A 每年付给 B 固定利率(比如 5%),B 每年付给 A 浮动利率(随行就市),本金不实际交换,只交换利息的差额。</li>
+</ul>
+<hr/>
+<h2>第二章:金融工程与量化金融(Financial Engineering and Quantitative Finance)</h2>
+<h3>2.1 什么是金融工程</h3>
+<p><strong>定义</strong>:金融工程(financial engineering)是把数学方法应用到金融问题求解中的学科,也被称为金融数学(financial mathematics)、数理金融(mathematical finance)、计算金融(computational finance)。</p>
+<p><strong>人话例子</strong>:普通人炒股靠感觉"这只股票会不会涨",金融工程师则是用数学模型(概率、随机过程、优化等)去回答"这个期权到底该定价多少""这个投资组合的风险到底有多大",把直觉变成可计算的公式。</p>
+<p>金融工程是一门交叉学科,融合了应用数学、计算机科学、统计学和经济学理论。投行、商业银行、对冲基金、保险公司、企业财务部、监管机构都会雇佣金融工程师,用来做新产品设计、衍生品定价、组合构建、风险管理、情景模拟等工作。</p>
+<h3>2.2 金融工程是干什么用的</h3>
+<ul>
+<li>衍生品定价 Derivative pricing</li>
+<li>投资组合构建 Portfolio construction</li>
+<li>风险管理 Risk management</li>
+<li>量化交易 Quantitative trading</li>
+<li>做市与流动性提供 Market making and liquidity provision</li>
+<li>订单执行 Order implementation</li>
+</ul>
+<blockquote class="eg">
+<p><strong>做市与流动性提供是什么</strong>:做市商(market maker)随时在市场上同时报出"我愿意买入的价格(bid)"和"我愿意卖出的价格(ask)",靠中间的差价(spread)赚钱,同时保证市场上随时有人可以跟你成交——这个"随时有人接单"的状态就叫<strong>流动性(liquidity)</strong>,而提供这种随时可成交状态的行为就叫<strong>提供流动性(liquidity provision)</strong>。</p>
+<p><strong>人话例子</strong>:想象银行的换汇柜台,柜员随时挂着"1美元收7.20元人民币"的买入价,和"1美元卖7.25元人民币"的卖出价。不管你是想换美元还是换人民币,柜员都能立刻跟你成交,自己赚中间0.05元的差价。这就是"做市":用双向报价的方式随时给市场提供流动性,让交易随时能做成,不用苦等"刚好也想反向交易"的另一个人出现。</p>
+<p>本课程主要聚焦在"基于无套利原则的衍生品定价"这一块。</p>
+</blockquote>
+<p><strong>直接问题 vs 逆问题(Direct problem vs Inverse problem)</strong></p>
+<ul>
+<li><strong>直接问题</strong>:已知一个标的资产的模型,去计算它的衍生品应该值多少钱。</li>
+<li><strong>逆问题</strong>:已知市场上一堆衍生品的真实成交价格,反过来去猜/校准出背后的模型参数,甚至模型本身。</li>
+</ul>
+<p><strong>人话例子</strong>:直接问题就像"已知菜谱,做出这道菜"——模型是菜谱,价格是成品。逆问题就像"吃到一道菜,反推它的配方"——你只看到了最终味道(市场价格),要倒推出用了什么食材和比例(模型参数)。</p>
+<h3>2.3 做金融工程需要什么技能</h3>
+<ul>
+<li><strong>数学</strong>:微积分、线性代数、概率论、随机过程、微分方程、最优化等</li>
+<li><strong>金融</strong>:衍生品定价理论、现代投资组合理论、市场微观结构模型</li>
+<li><strong>统计</strong>:回归与分类、因子分析、时间序列分析</li>
+<li><strong>编程</strong>:R、Python、C++、Matlab 等</li>
+<li>现在还需要:机器学习技术、情绪分析(sentiment analysis)</li>
+</ul>
+<h3>2.4 什么是 Quant(量化分析师)</h3>
+<p><strong>定义</strong>:Quant(quantitative analyst,量化分析师)是设计并实现复杂数学模型、用来给金融证券定价和交易的人。</p>
+<ul>
+<li><strong>前台 quant(front desk quant)</strong>:直接和交易员对接,提供定价或交易工具。</li>
+<li><strong>后台 quant(back office quant)</strong>:验证模型、做研究、开发新策略。</li>
+</ul>
+<p><strong>人话例子</strong>:前台 quant 像"随军工程师",跟着交易员在战场第一线,随时调整武器(模型/工具);后台 quant 像"军工厂里的研发人员",负责把武器造好、测试好、验证靠谱,再交给前线用。</p>
+<h3>2.5 quant 与 quant(P-quant vs Q-quant)</h3>
+<p>这里的两个"quant"分别指两种不同的<strong>概率测度(probability measure)</strong>:</p>
+<ul>
+<li><strong>P(实际测度,physical measure)</strong>:金融资产在现实世界中实际演化所依据的概率分布。</li>
+<li><strong>Q(风险中性测度,risk-neutral measure)</strong>:用于"无套利定价"的一种虚拟概率分布,不是真实世界的概率,而是数学上方便定价用的工具。</li>
+</ul>
+<p><strong>P-quant 的思路(偏买方 buy side)</strong>:
+- 把市场当作一个整体,处理历史数据来预测价格走势
+- 根据业绩表现构建投资组合或交易策略
+- 决定持仓的时间跨度
+- 做风险管理</p>
+<p><strong>Q-quant 的思路(偏卖方 sell side)</strong>:
+- 构建一个能解释市场价格的模型
+- 用市场数据校准模型参数(calibration)
+- 用校准好的模型给新的衍生品定价
+- 做对冲(hedging)</p>
+<p><strong>人话例子</strong>:P-quant 更像"天气预报员",根据历史数据预测明天股价大概率涨还是跌,然后据此下注。Q-quant 更像"保险精算师",不去猜股价明天涨跌,而是先假设一套"无套利"的数学规则,把现有产品价格都套进这套规则校准好,再用这套校准好的规则去算一个新产品(比如一个新期权)该卖多少钱。</p>
+<blockquote class="key">
+<p>本课程会同时涉及 P 和 Q 两边的内容,但不会平均用力。</p>
+</blockquote>
+<hr/>
+<h3>术语中英双语定义表(第一、二章)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>英文术语</th>
+<th>中文术语</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Financial market</td>
+<td>金融市场</td>
+<td>买卖双方交易股票、债券、货币、衍生品等金融资产的场所,价格由市场供需决定</td>
+</tr>
+<tr>
+<td>Capital market</td>
+<td>资本市场</td>
+<td>企业/政府进行中长期融资的市场,含债券市场与股票市场</td>
+</tr>
+<tr>
+<td>Derivative market</td>
+<td>衍生品市场</td>
+<td>交易挂钩标的资产价格的合约(期权、期货等)的市场</td>
+</tr>
+<tr>
+<td>Primary market</td>
+<td>一级市场</td>
+<td>新证券首次发行的市场,类似"新车出厂直卖"</td>
+</tr>
+<tr>
+<td>Secondary market</td>
+<td>二级市场</td>
+<td>投资者之间互相买卖已发行证券的市场,类似"二手车市场"</td>
+</tr>
+<tr>
+<td>OTC (over-the-counter) market</td>
+<td>场外交易市场</td>
+<td>不经交易所、双方私下直接谈成的交易市场</td>
+</tr>
+<tr>
+<td>Decentralized exchange (DeEx)</td>
+<td>去中心化交易所</td>
+<td>依靠区块链和智能合约自动撮合交易,无需中心化机构</td>
+</tr>
+<tr>
+<td>Prediction market</td>
+<td>预测市场</td>
+<td>对某一事件结果进行下注/买卖合约的市场</td>
+</tr>
+<tr>
+<td>Equity</td>
+<td>股票</td>
+<td>代表公司部分所有权的资产</td>
+</tr>
+<tr>
+<td>Fixed income</td>
+<td>固定收益(债券类)</td>
+<td>承诺按期支付利息和本金的证券</td>
+</tr>
+<tr>
+<td>Forward / Futures</td>
+<td>远期 / 期货</td>
+<td>双方约定未来某日以约定价格买卖标的资产的合约</td>
+</tr>
+<tr>
+<td>Option</td>
+<td>期权</td>
+<td>赋予买方"权利而非义务",在未来以约定价格买卖资产的合约</td>
+</tr>
+<tr>
+<td>Swap</td>
+<td>互换</td>
+<td>双方交换未来一系列现金流的合约</td>
+</tr>
+<tr>
+<td>Financial engineering</td>
+<td>金融工程</td>
+<td>把数学方法应用于解决金融问题的学科</td>
+</tr>
+<tr>
+<td>Direct problem</td>
+<td>直接问题</td>
+<td>已知模型,计算衍生品价格</td>
+</tr>
+<tr>
+<td>Inverse problem</td>
+<td>逆问题</td>
+<td>已知市场价格,反推模型参数</td>
+</tr>
+<tr>
+<td>Quantitative analyst (Quant)</td>
+<td>量化分析师</td>
+<td>设计并实现定价/交易模型的专业人员</td>
+</tr>
+<tr>
+<td>Front desk quant</td>
+<td>前台量化分析师</td>
+<td>直接为交易员提供定价/交易工具的 quant</td>
+</tr>
+<tr>
+<td>Back office quant</td>
+<td>后台量化分析师</td>
+<td>负责验证模型、做研究的 quant</td>
+</tr>
+<tr>
+<td>P-measure (physical measure)</td>
+<td>实际测度</td>
+<td>资产在现实世界中实际演化所依据的概率</td>
+</tr>
+<tr>
+<td>Q-measure (risk-neutral measure)</td>
+<td>风险中性测度</td>
+<td>用于无套利定价的虚拟概率,便于数学上定价</td>
+</tr>
+<tr>
+<td>Buy side</td>
+<td>买方</td>
+<td>以资产管理、投资为主的市场参与者(如基金)</td>
+</tr>
+<tr>
+<td>Sell side</td>
+<td>卖方</td>
+<td>以做市、销售金融产品为主的市场参与者(如投行)</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td>(模型)校准</td>
+<td>调整模型参数,使模型输出的价格与市场实际价格吻合</td>
+</tr>
+<tr>
+<td>Hedging</td>
+<td>对冲</td>
+<td>采取相反头寸来抵消现有风险敞口的操作</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>第三章:资产定价理论(Theory of Asset Pricing)</h2>
+<h3>3.1 核心思想:把"定价"看成一个函数</h3>
+<p>先说最关键的一句话:<strong>定价(pricing)本质上是一个函数</strong>。</p>
+<p>它的输入是"未来某个时点才能兑现的、不确定的收益/现金流(payoff)",输出是"这份收益今天值多少钱(一个确定的实数)"。用数学写出来就是:</p>
+<div class="eq">$$\Pi : \mathcal{P} \to \mathbb{R}$$</div>
+<p>其中 $\mathcal{P}$ 是投资期末所有可能收益构成的集合。</p>
+<p><strong>为什么说收益构成一个"向量空间"</strong>:因为我们可以把不同的收益<strong>加减</strong>,也可以<strong>按任意实数倍缩放</strong>。比如"持有 2 份 A 收益 + 3 份 B 收益"是一个新的收益;"卖空 1 份 A"就是 $-1$ 倍的 A 收益。既然收益之间能加减、能缩放,它们就构成一个向量空间,而定价 $\Pi$ 就是这个空间上的一个"泛函(functional)"——把每个向量(收益)映射到一个数(价格)。</p>
+<p><strong>人话例子</strong>:把收益想象成一张张"未来才能兑现的彩票"。彩票 X 是"如果明天下雨就给你 100 元,不下雨给 0 元";彩票 Y 是"下雨给 0 元,晴天给 100 元"。定价函数 $\Pi$ 干的事,就是给每一张这样的彩票现在标个价:X 今天该卖多少钱?Y 今天该卖多少钱?"2 张 X 加 3 张 Y 的组合"今天又该卖多少钱?</p>
+<h3>3.2 定价函数应满足的三条公理</h3>
+<p>一个合理的定价函数,应该满足下面三条性质(axioms):</p>
+<p><strong>① 一价定律 Law of one price</strong>
+- <strong>定义</strong>:如果两份收益在<strong>所有</strong>可能情形下都给出完全相同的结果,那它们今天的价格必须相等。
+- <strong>人话例子</strong>:同样是"3 个一模一样的苹果"打包成一袋,A 摊卖 15 元、B 摊卖 12 元是不可能长期存在的——你会在 B 摊买、A 摊卖,白赚 3 元。市场会迅速把这种价差抹平。两份"内容完全一样"的收益,价格必然一致。</p>
+<p><strong>② 单调性 Monotonicity</strong>
+- <strong>定义</strong>:如果收益 $X$ 在任何情形下都不差于 $Y$(即 $X &gt; Y$),那 $X$ 的价格必须高于 $Y$ 的价格。
+- <strong>人话例子</strong>:彩票 X"无论晴雨都给你 100 元",彩票 Y"晴天给 100、雨天给 50"。X 在每种天气下都至少不比 Y 差(雨天还更好),那 X 今天当然应该更贵。"东西越好,越值钱",不能反过来。</p>
+<p><strong>③ 线性 Linearity</strong>
+- <strong>定义</strong>:若干份收益组合起来的价格,等于各份价格的同样组合。写成公式:
+$$\Pi(\alpha X + \beta Y) = \alpha\,\Pi(X) + \beta\,\Pi(Y)$$
+- <strong>人话例子</strong>:如果 1 份 X 卖 60 元、1 份 Y 卖 40 元,那"2 份 X + 3 份 Y 打包"就该卖 $2\times 60 + 3\times 40 = 240$ 元,不多不少。整体价格就是零件价格按数量相加,不会因为"打包"而凭空多出或少掉一块。</p>
+<h3>3.3 定价函数的表示:随机贴现因子</h3>
+<p>这里是本节的高潮。数学上有个叫 <strong>Riesz 表示定理(Riesz representation theorem)</strong> 的结论,它保证:<strong>只要定价函数满足上面三条公理,它就一定能写成"用某个权重加权的期望"的形式</strong>。具体来说,对任意收益 $X$,它的价格是:</p>
+<div class="eq">$$\Pi(X) = \mathbb{E}[D\,X]$$</div>
+<p>其中 $D$ 是一个<strong>正的随机变量</strong>,叫做<strong>随机贴现因子(stochastic discount factor,SDF)</strong>,也叫定价核(pricing kernel)。</p>
+<p><strong>这个公式在说什么</strong>:一份资产今天的价格,等于"它未来的收益 $X$" 乘以"随机贴现因子 $D$",再取期望(即按各种情形的可能性加权平均)。</p>
+<p><strong>$D$ 里其实打包了两件事</strong>:
+1. <strong>时间价值</strong>:今天的 1 元比明天的 1 元值钱(利息),$D$ 负责把未来的钱折算回今天。
+2. <strong>风险偏好</strong>:不同"情形"下的 1 元对你的价值不一样。经济危机(你很穷)时到手的 1 元,比经济繁荣(你已经很有钱)时的 1 元珍贵得多。$D$ 会给"坏情形"里的收益更高的权重。</p>
+<p><strong>人话例子</strong>:假设未来只有两种情形——"经济繁荣"和"经济衰退",真实概率各 50%。一份在衰退时才赔付的保险,和一份在繁荣时才赔付的彩票,即使它们"期望收益"一样,前者往往更贵。为什么?因为衰退时你手头紧、每一分钱都金贵,所以那时的赔付对你更有价值——随机贴现因子 $D$ 在衰退这个情形上取值更大,把这份"雪中送炭"的收益定得更高。这正是"风险溢价"的数学来源。</p>
+<h3>3.4 零息债券与 $D$ 的期望</h3>
+<p>有一个特别的收益:<strong>无论未来发生什么,都固定赔付 1 元</strong>,也就是 $X \equiv 1$。这正是<strong>面值为 1 的零息债券(zero coupon bond)</strong>的收益。</p>
+<p>把它代入定价公式:</p>
+<div class="eq">$$\Pi(1) = \mathbb{E}[D\cdot 1] = \mathbb{E}[D]$$</div>
+<p>所以 <strong>$\mathbb{E}[D]$ 就是零息债券今天的价格</strong>。</p>
+<p><strong>人话例子</strong>:零息债券就像一张"不管发生什么,一年后都能领 1 元"的白条。它今天值多少?肯定小于 1 元(因为要打个折,毕竟得等一年才能拿到,还有利息机会成本)。这个折扣后的价格,恰好就是随机贴现因子的期望值 $\mathbb{E}[D]$——它相当于整个市场的"平均贴现率"。</p>
+<blockquote class="key">
+<p><strong>本课程重点</strong>:后续内容主要就是在探索如何对这个定价函数(以及它背后的 $D$)进行建模。</p>
+</blockquote>
+<hr/>
+<h3>术语中英双语定义表(第三章)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>英文术语</th>
+<th>中文术语</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pricing functional</td>
+<td>定价泛函</td>
+<td>把每份(随机)收益映射到一个现价的函数 $\Pi:\mathcal{P}\to\mathbb{R}$</td>
+</tr>
+<tr>
+<td>Payoff / Cashflow</td>
+<td>收益 / 现金流</td>
+<td>投资期末才能兑现的、通常不确定的回报</td>
+</tr>
+<tr>
+<td>Vector space (of payoffs)</td>
+<td>(收益)向量空间</td>
+<td>收益可以互相加减、按实数缩放,故构成向量空间</td>
+</tr>
+<tr>
+<td>Law of one price</td>
+<td>一价定律</td>
+<td>所有情形下结果相同的两份收益,现价必须相等</td>
+</tr>
+<tr>
+<td>Monotonicity</td>
+<td>单调性</td>
+<td>在任何情形下都更优的收益,价格必须更高</td>
+</tr>
+<tr>
+<td>Linearity</td>
+<td>线性</td>
+<td>组合收益的价格等于各份价格的同样组合</td>
+</tr>
+<tr>
+<td>Riesz representation theorem</td>
+<td>Riesz 表示定理</td>
+<td>保证满足三公理的定价泛函可写成加权期望形式的数学定理</td>
+</tr>
+<tr>
+<td>Stochastic discount factor (SDF)</td>
+<td>随机贴现因子</td>
+<td>定价公式 $\Pi(X)=\mathbb{E}[DX]$ 中的正随机变量 $D$,打包了时间价值与风险偏好</td>
+</tr>
+<tr>
+<td>Pricing kernel</td>
+<td>定价核</td>
+<td>随机贴现因子的别名</td>
+</tr>
+<tr>
+<td>Zero coupon bond</td>
+<td>零息债券</td>
+<td>到期一次性赔付固定面值、期间不付息的债券;面值为 1 时收益 $X\equiv 1$</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>第四章:无套利原则与资产定价基本定理</h2>
+<h3>4.1 什么是套利</h3>
+<p><strong>定义(套利机会 Arbitrage opportunity)</strong>:一笔交易或交易策略,现在建仓的成本为零,但在投资期末却能获得正的收益。通俗说就是"空手套白狼"——不用先掏本金,就能拿到一个未来只赚不亏的头寸。这个头寸可以是静态的(建好就不动),也可以是动态的(中途不断调整)。</p>
+<p><strong>人话例子</strong>:同一只股票在上海交易所卖 100 元,在深圳交易所卖 102 元。你在上海买入、同时在深圳卖出,一进一出净赚 2 元,几乎不承担任何风险——这就是套利。</p>
+<p><strong>关于套利的两个重要事实</strong>:
+- 任何靠谱的金融模型都<strong>不应该允许套利机会存在</strong>。如果模型算出"这里能白赚钱",那多半是模型错了。
+- 现实中套利机会确实会短暂出现,但<strong>消失得非常快</strong>。一旦被发现,精明的交易者会一拥而上,买的人多了价格被推高、卖的人多了价格被压低,价差迅速被抹平,市场重回"无套利"状态。有了高频交易技术后,这个过程往往只要几毫秒。</p>
+<blockquote class="note">
+<p><strong>无套利原则(principle of no arbitrage)是整个衍生品定价理论的核心。</strong> 上一章的三条公理其实和无套利是一回事——比如一价定律:两份内容完全相同的收益若价格不同,就等于送了个套利机会,而市场不允许这种事长期存在。</p>
+</blockquote>
+<h3>4.2 资产定价基本定理(Fundamental Theorems of Asset Pricing)</h3>
+<p>资产定价基本定理(也叫套利基本定理、金融基本定理)给出了"市场无套利"和"市场完备"的<strong>充要条件</strong>。在离散(有限状态)市场里,有以下两条:</p>
+<p><strong>第一基本定理 The First Fundamental Theorem</strong>
+- <strong>内容</strong>:一个离散市场是<strong>无套利的</strong>,当且仅当存在至少一个与真实概率测度 $\mathbb{P}$ 等价的<strong>风险中性测度 $\mathbb{Q}$</strong>。
+- <strong>人话解读</strong>:市场"不能白赚钱"这件事,在数学上完全等价于"能找到一套虚拟的概率(风险中性测度 Q),用它来给资产定价刚好自洽"。找不到这套 Q,就说明市场有漏洞(套利);找得到,就说明市场是干净的。
+- <strong>"等价 equivalent"是什么意思</strong>:两个测度 $\mathbb{P}$ 和 $\mathbb{Q}$ 认为"可能发生"的情形完全一样(都不为它们分配零概率),只是给每种情形分配的具体概率数值不同。也就是说,现实里可能发生的事,在 Q 里也可能发生,反之亦然,只是"权重"不一样。</p>
+<p><strong>第二基本定理 The Second Fundamental Theorem</strong>
+- <strong>内容</strong>:一个无套利市场(由若干股票和一个无风险债券组成)是<strong>完备的</strong>,当且仅当风险中性测度 $\mathbb{Q}$ <strong>唯一</strong>。
+- <strong>市场完备(complete)是什么意思</strong>:市场上任何一份未来收益,都能用现有的资产组合复制出来(找到一个投资组合,让它未来的收益和目标收益一模一样)。
+- <strong>人话解读</strong>:如果这套虚拟概率 Q 是<strong>唯一</strong>的,那市场就是"完备"的——任何新衍生品都能被现有资产精确复制,因此价格唯一确定。如果 Q 有很多个,市场就不完备,有些衍生品无法被完美复制,价格也就不唯一。</p>
+<blockquote class="note">
+<p><strong>两条定理连起来看</strong>:第一定理管"有没有(存在性)"——无套利 ⟺ Q 存在;第二定理管"唯不唯一(唯一性)"——完备 ⟺ Q 唯一。这正好呼应上一章的随机贴现因子:Q 和 SDF 是同一枚硬币的两面,由 Q 就能定出用于定价的 $D$。</p>
+</blockquote>
+<hr/>
+<h3>术语中英双语定义表(第四章)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>英文术语</th>
+<th>中文术语</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arbitrage opportunity</td>
+<td>套利机会</td>
+<td>建仓成本为零、期末却有正收益的交易(策略),即"无风险白赚"</td>
+</tr>
+<tr>
+<td>Principle of no arbitrage</td>
+<td>无套利原则</td>
+<td>任何合理金融模型都不应允许套利机会存在;衍生品定价理论的核心</td>
+</tr>
+<tr>
+<td>Fundamental theorems of asset pricing</td>
+<td>资产定价基本定理</td>
+<td>给出市场无套利、市场完备之充要条件的定理</td>
+</tr>
+<tr>
+<td>Risk-neutral measure ($\mathbb{Q}$)</td>
+<td>风险中性测度</td>
+<td>用于无套利定价的虚拟概率测度</td>
+</tr>
+<tr>
+<td>Equivalent measure</td>
+<td>等价测度</td>
+<td>与原测度认定相同"可能情形"、仅具体概率值不同的测度</td>
+</tr>
+<tr>
+<td>Complete market</td>
+<td>完备市场</td>
+<td>任何未来收益都能被现有资产组合精确复制的市场</td>
+</tr>
+<tr>
+<td>Numeraire</td>
+<td>计价单位</td>
+<td>用来给其他资产标价的"基准资产"(如无风险债券)</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>第五章:去中心化金融与自动做市</h2>
+<h3>5.1 去中心化金融 DeFi</h3>
+<p><strong>定义</strong>:去中心化金融(Decentralized Finance,DeFi)是一种新兴的点对点(peer-to-peer)金融系统,借助区块链和加密货币,让个人、企业等主体之间直接交易,不需要银行这类第三方中介。</p>
+<p><strong>核心理念</strong>:把银行等中介从金融系统里拿掉,从而降低成本、缩短交易时间。传统金融里,美联储、SEC 等监管机构给银行、券商这些中心化机构定规则,消费者必须依赖它们才能获得资金和金融服务;DeFi 则用点对点交易把这套中心化体系"绕过去",把权力交还给个人。</p>
+<p><strong>人话例子</strong>:传统转账像"寄快递必须走顺丰"——不管你愿不愿意,包裹得经过快递公司这个中间人,还要付它服务费。DeFi 则像"两个人直接手递手交东西",中间没有快递公司抽成,靠区块链这套公开账本保证谁也赖不掉。</p>
+<h3>5.2 DeFi 的主要用途</h3>
+<ul>
+<li><strong>去中心化交易所(DEX)</strong>:如 Uniswap、PancakeSwap,让用户之间直接交易加密货币。</li>
+<li><strong>流动性提供(Liquidity providers)</strong>:用户把资金(币/代币)存进"流动性池",让交易所能给别人提供买卖机会。</li>
+<li><strong>借贷 / 流动性挖矿(Lending / Yield farming)</strong>:用户把资金锁进池子供别人借用,收取利息(这种赚利息的行为叫 yield farming 流动性挖矿);有些还提供无需抵押的"闪电贷 flash loan"。</li>
+<li><strong>博彩 / 预测市场(Gambling / Prediction markets)</strong>:如 Polymarket,让人对几乎任何事件的结果下注。</li>
+<li><strong>NFT(非同质化代币)</strong>:市场虽已降温,但在小众收藏圈仍有热度。</li>
+</ul>
+<h3>5.3 自动做市商 AMM</h3>
+<p><strong>定义</strong>:自动做市商(Automated Market Maker,AMM)是驱动去中心化交易所的算法,用<strong>流动性池</strong>取代传统的<strong>订单簿(order book)</strong>,靠数学公式来决定资产价格。</p>
+<p><strong>AMM 怎么运作</strong>:
+- 用户把加密资产提供给流动性池
+- 交易者直接和池子里的资产做兑换(swap)
+- 价格由池子里两种资产的比例决定</p>
+<p><strong>关键优势</strong>:
+- <strong>无需许可(Permissionless)</strong>:任何人都能交易或提供流动性
+- <strong>全自动(Automated)</strong>:没有中间人,也不需要订单簿
+- <strong>永远在线(Always available)</strong>:24/7 全天候交易,不受市场时段限制</p>
+<h3>5.4 AMM vs 中心限价订单簿 CLOB</h3>
+<p>在 AMM 出现之前,开发者是通过在链上复刻传统的<strong>中心限价订单簿(Central Limit Order Book,CLOB)</strong>来实现 DEX 的,结果是网络手续费极高、延迟很大——因为在链上管理和维护海量订单太难了。AMM 的出现解决了高费用和低流动性的问题。</p>
+<p>相比 CLOB,AMM 的优势:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>AMM</th>
+<th>CLOB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计算与存储</td>
+<td>存储需求极小,撮合通常是常数时间的闭式代数计算,很快</td>
+<td>撮合引擎的计算随订单数量增长,涉及复杂数据结构</td>
+</tr>
+<tr>
+<td>是否适合区块链环境</td>
+<td>非常适合(链上计算和存储都极受限)</td>
+<td>不适合</td>
+</tr>
+<tr>
+<td>冷门/低流动性资产</td>
+<td>主要靠被动的流动性提供者(LP),能覆盖长尾资产</td>
+<td>需要活跃的做市商参与,不适合长尾资产</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>人话例子</strong>:CLOB 像一个需要人工实时撮合的"婚介所"——要一个个把想买的和想卖的配对,人一多就忙不过来。AMM 则像一台"自动贩卖机"——你不用等另一个人来交易,直接把币投进机器(池子),按公式算好的价格立刻换出你要的币,机器 24 小时不打烊。</p>
+<hr/>
+<h3>术语中英双语定义表(第五章)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>英文术语</th>
+<th>中文术语</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decentralized Finance (DeFi)</td>
+<td>去中心化金融</td>
+<td>借助区块链、无需银行等中介的点对点金融系统</td>
+</tr>
+<tr>
+<td>Peer-to-peer (P2P)</td>
+<td>点对点</td>
+<td>参与方之间直接交易,不经中心化中介</td>
+</tr>
+<tr>
+<td>Decentralized exchange (DEX)</td>
+<td>去中心化交易所</td>
+<td>用户之间直接交易加密资产的平台,如 Uniswap</td>
+</tr>
+<tr>
+<td>Liquidity pool</td>
+<td>流动性池</td>
+<td>用户存入资金、供交易者随时兑换的智能合约资金池</td>
+</tr>
+<tr>
+<td>Liquidity provider (LP)</td>
+<td>流动性提供者</td>
+<td>向流动性池存入资金、赚取手续费分成的用户</td>
+</tr>
+<tr>
+<td>Yield farming</td>
+<td>流动性挖矿</td>
+<td>把资金锁入池子供他人借用以赚取利息的行为</td>
+</tr>
+<tr>
+<td>Flash loan</td>
+<td>闪电贷</td>
+<td>无需抵押的贷款(须在同一笔交易内借还)</td>
+</tr>
+<tr>
+<td>Automated Market Maker (AMM)</td>
+<td>自动做市商</td>
+<td>用流动性池和数学公式取代订单簿、自动定价的算法</td>
+</tr>
+<tr>
+<td>Constant product formula</td>
+<td>恒定乘积公式</td>
+<td>AMM 常用定价规则 $x\cdot y=k$,买得越多单价越贵</td>
+</tr>
+<tr>
+<td>Central Limit Order Book (CLOB)</td>
+<td>中心限价订单簿</td>
+<td>传统交易所撮合买卖订单的机制</td>
+</tr>
+<tr>
+<td>Total value locked (TVL)</td>
+<td>总锁仓价值</td>
+<td>锁进某协议智能合约里的资金总量,常用来衡量其规模</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>第六章:Jupyter 与 Python 入门</h2>
+<blockquote class="note">
+<p>本章是编程环境和常用库的速查,内容对应讲义末尾的代码演示。真正上手请在 Jupyter notebook 里逐条敲一遍。</p>
+</blockquote>
+<h3>6.1 环境与在线资源</h3>
+<ul>
+<li><strong>Jupyter notebook / Jupyter lab</strong>:交互式笔记本,能把代码、公式(LaTeX)、文字、图表放在同一个文档里,一格一格(cell)运行。适合边写边看结果,是量化学习和研究的主力工具。</li>
+<li>常用文档:Python 官方文档、NumPy、SciPy、Pandas。</li>
+<li><strong>安装模块</strong>:在命令行或 notebook 里用 <code>pip install 模块名</code>,例如 <code>pip install pandas</code>、<code>pip install seaborn</code>。</li>
+</ul>
+<h3>6.2 课程常用的库(import 惯例)</h3>
+<pre><code class="language-python">import numpy as np                       # 数值计算、数组/矩阵运算
+import matplotlib.pyplot as plt          # 画图
+from numpy import exp, log, sqrt         # 常用数学函数
+import pandas as pd                      # 表格型数据处理
+from scipy.stats import norm, t          # 概率分布(正态、t 分布)
+import scipy.stats as ss                 # scipy 统计模块
+import seaborn as sns                    # 更美观的统计画图(课程主要用它画直方图)
+</code></pre>
+<h3>6.3 基本数据结构</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>写法</th>
+<th>特点</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列表 list</td>
+<td><code>['aapl','goog','spx']</code></td>
+<td>有序、可修改,<code>+</code> 是拼接</td>
+<td><code>[1,2,3]+[4,5,6]</code> → <code>[1,2,3,4,5,6]</code></td>
+</tr>
+<tr>
+<td>元组 tuple</td>
+<td><code>(140, 600, 4500)</code></td>
+<td>有序、不可修改</td>
+<td>常用于"打包"一组固定值</td>
+</tr>
+<tr>
+<td>字典 dict</td>
+<td><code>{'ticker': tickers}</code></td>
+<td>键值对(key→value)</td>
+<td><code>stocks['ticker']</code> 取出对应值</td>
+</tr>
+<tr>
+<td>DataFrame</td>
+<td><code>pd.DataFrame({...})</code></td>
+<td>pandas 的二维表格</td>
+<td>像 Excel 表,可加列 <code>df['index']=(6,8,9)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>注意一个易错点</strong>:Python 原生 <code>list</code> 的 <code>+</code> 是<strong>拼接</strong>,而 NumPy 数组的 <code>+</code> 是<strong>逐元素相加</strong>。</p>
+<pre><code class="language-python">[1,2,3] + [4,5,6]                        # → [1,2,3,4,5,6]  (拼接)
+np.array([1,2,3]) + np.array([4,5,6])    # → array([5,7,9]) (逐元素相加)
+</code></pre>
+<h3>6.4 NumPy 常用操作</h3>
+<ul>
+<li><strong>生成数组</strong>:</li>
+<li><code>np.arange(0, 1, 0.1)</code> — 按<strong>步长</strong> 0.1 生成,不含终点 1</li>
+<li><code>np.linspace(0, 1, 10)</code> — 生成 10 个<strong>等分</strong>点,含终点 1</li>
+<li>二者区别:<code>arange</code> 定步长、<code>linspace</code> 定个数。</li>
+<li><strong>改形状</strong>:<code>np.arange(16).reshape(4,4)</code> 把 0~15 排成 4×4 矩阵。</li>
+<li><strong>单位矩阵</strong>:<code>np.identity(3)</code>。</li>
+<li><strong>向量化</strong>:函数能直接作用于整个数组,例如 <code>f(np.arange(9))</code> 一次算出所有值,不用写循环。</li>
+<li><strong>乘法要分清</strong>:</li>
+<li><code>A * B</code> — <strong>逐元素</strong>相乘(要求形状相同,否则报 broadcast 错误)</li>
+<li><code>A.dot(B)</code> — <strong>矩阵</strong>乘法(要求维度相容 conformable)</li>
+</ul>
+<h3>6.5 概率分布(scipy.stats)</h3>
+<p><strong>常见分布对象</strong>:<code>norm</code>(正态)、<code>expon</code>(指数)、<code>f</code>(F 分布)、<code>t</code>(t 分布)、<code>chi2</code>(卡方 $\chi^2$)。</p>
+<p><strong>每个分布常用的方法(method)</strong>:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>全称</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cdf</code></td>
+<td>cumulative distribution function</td>
+<td>累积分布函数 $P(X\le x)$</td>
+</tr>
+<tr>
+<td><code>pdf</code></td>
+<td>probability density function</td>
+<td>概率密度函数</td>
+</tr>
+<tr>
+<td><code>rvs</code></td>
+<td>random variates</td>
+<td>生成随机样本</td>
+</tr>
+<tr>
+<td><code>ppf</code></td>
+<td>percent point function</td>
+<td>分位数/百分位函数(cdf 的反函数)</td>
+</tr>
+<tr>
+<td><code>sf</code></td>
+<td>survival function</td>
+<td>生存函数 $P(X&gt;x)=1-\text{cdf}$</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">ss.norm.rvs(size=100)          # 生成 100 个标准正态随机数
+np.random.seed(0)              # 设随机种子,保证结果可复现
+ss.chi2.rvs(size=1000, df=3)   # 自由度为 3 的卡方分布样本
+</code></pre>
+<p><strong>按轴统计</strong>:对二维数组 <code>A</code>,<code>A.mean(axis=0)</code> 是各<strong>列</strong>均值,<code>A.mean(axis=1)</code> 是各<strong>行</strong>均值,<code>A.mean()</code> 是全体均值。<code>std</code> 同理。</p>
+<h3>6.6 画图:函数曲线与直方图</h3>
+<p><strong>画函数曲线</strong>:</p>
+<pre><code class="language-python">x = np.linspace(0, 2*np.pi, 200)
+plt.figure(figsize=(9, 6))
+plt.plot(x, np.sin(x), 'r', lw=1, label='$y=\\sin x$')   # 'r' 红实线
+plt.xlabel('$x$'); plt.ylabel('$y$')
+plt.grid(); plt.legend()
+</code></pre>
+<p><strong>画直方图并叠加理论密度</strong>(课程主要用 seaborn):</p>
+<pre><code class="language-python">sample = pd.DataFrame(norm.rvs(size=int(5e4)))     # 5 万个标准正态样本
+plt.figure(figsize=(9, 6))
+sns.histplot(sample[0], bins=50, stat='density', kde=True, label='histogram')
+x = np.linspace(sample.min(), sample.max(), 200)
+plt.plot(x, norm.pdf(x), 'r--', label='normal density')  # 叠加标准正态密度
+plt.legend()
+</code></pre>
+<ul>
+<li><code>sample.describe().transpose()</code> 能一键看到 count、mean、std、min、四分位数、max 等描述性统计。</li>
+<li>直方图有三种常见画法:<code>sns.histplot</code>(课程首选)、pandas 自带的 <code>df.plot(kind='hist')</code>、以及 <code>plt.hist</code>。三者结果一致,风格略有差异。</li>
+</ul>
+<hr/>
+<h3>术语中英双语定义表(第六章)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>英文术语</th>
+<th>中文术语</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jupyter notebook</td>
+<td>Jupyter 笔记本</td>
+<td>把代码、公式、文字、图表整合、可逐格运行的交互式环境</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>单元格</td>
+<td>notebook 中可独立运行的一格(代码格或文本格)</td>
+</tr>
+<tr>
+<td>List / Tuple / Dict</td>
+<td>列表 / 元组 / 字典</td>
+<td>Python 三种基本数据结构(可变有序 / 不可变有序 / 键值对)</td>
+</tr>
+<tr>
+<td>DataFrame</td>
+<td>数据框</td>
+<td>pandas 的二维表格数据结构,类似 Excel 表</td>
+</tr>
+<tr>
+<td>Broadcasting</td>
+<td>广播</td>
+<td>NumPy 在不同形状数组间自动对齐做逐元素运算的机制</td>
+</tr>
+<tr>
+<td>Vectorization</td>
+<td>向量化</td>
+<td>用数组整体运算代替显式循环,提高效率</td>
+</tr>
+<tr>
+<td>CDF / PDF / PPF</td>
+<td>累积分布 / 密度 / 分位数函数</td>
+<td>描述概率分布的三个核心函数</td>
+</tr>
+<tr>
+<td>Random seed</td>
+<td>随机种子</td>
+<td>固定随机数生成起点,使结果可复现</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<p><em>(全 Lecture 1 内容已整理完毕。)</em></p>
+  </main>
+
+  <footer class="wrap">
+    <span>Topics in Quantitative Finance · Tai-Ho Wang · Summer 2026</span>
+    <span>© 2026 Wenying</span>
+  </footer>
+</body>
+</html>

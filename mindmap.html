@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>思维导图 · 金融市场分类 | 量化金融专题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F6F8; --card:#FFFFFF; --ink:#1B2733; --muted:#5A6672;
+    --teal:#0F5876; --teal-soft:#E3EEF4; --teal-line:#BCD6E4;
+    --amber:#A9640B; --border:#DDE3E8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Inter",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 22px}
+
+  .topbar{position:sticky; top:0; z-index:20;
+    background:rgba(244,246,248,.86); backdrop-filter:saturate(1.4) blur(8px);
+    border-bottom:1px solid var(--border)}
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; height:48px}
+  .topbar a.back{font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-weight:600;
+    color:var(--teal); text-decoration:none}
+  .topbar a.back:hover{color:var(--amber)}
+  .topbar .pg{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted)}
+
+  header.mm-head{padding:34px 0 18px}
+  .eyebrow{font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--teal); font-weight:600; margin:0 0 10px}
+  h1{font-family:"Newsreader",serif; font-weight:500; font-size:clamp(26px,4.5vw,38px);
+    margin:0; line-height:1.12; letter-spacing:-.01em}
+  h1 em{font-style:italic; color:var(--teal)}
+  .hint{color:var(--muted); font-size:13px; margin:10px 0 0;
+    font-family:"IBM Plex Mono",monospace; letter-spacing:.02em}
+
+  .mm-frame{margin:14px auto 40px; max-width:1100px; padding:0 14px}
+  .markmap{position:relative; background:var(--card); border:1px solid var(--border);
+    border-radius:16px; box-shadow:0 1px 2px rgba(27,39,51,.05),0 10px 26px rgba(27,39,51,.07);
+    overflow:hidden}
+  .markmap > svg{width:100%; height:calc(100vh - 210px); min-height:440px; display:block}
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap">
+    <a class="back" href="index.html">← 学习门户</a>
+    <span class="pg">Mindmap / markmap</span>
+  </div></div>
+
+  <header class="mm-head"><div class="wrap">
+    <p class="eyebrow">Lecture 01 · 第 1.2 节延伸</p>
+    <h1>金融市场<em>分类</em>思维导图</h1>
+    <p class="hint">点圆点折叠 / 展开分支 · 滚轮缩放 · 拖拽平移</p>
+  </div></header>
+
+  <div class="mm-frame">
+    <div class="markmap">
+      <script type="text/template">
+---
+markmap:
+  colorFreezeLevel: 2
+  initialExpandLevel: 2
+  maxWidth: 320
+  spacingVertical: 8
+  color:
+    - "#0F5876"
+    - "#3C7E96"
+    - "#A9640B"
+    - "#1E8A5B"
+    - "#B23A48"
+---
+
+# 金融市场分类精讲
+
+> 配合《Topics in Quantitative Finance》第一章 1.2 节使用,补充了更多细节和网络资料。
+> 本文件按"标题层级"组织,可直接导入 markmap 一类的工具,一键渲染成思维导图。
+
+## 资本市场 Capital Market
+
+- **定义**:企业、政府等主体进行**中长期**(通常 1 年以上)融资的市场,把有闲钱的储蓄者(个人、养老金、保险公司等)和缺钱的一方(企业、政府)连接起来。和它相对的是**货币市场 money market**——那里交易的是期限很短(比如一年以内)的短期借贷工具。
+- **人话例子**:把资本市场想象成一个"长期借贷婚介所"。养老金、保险公司手里有大笔闲钱,想找个地方长期放着增值;政府要修高铁、企业要扩厂,需要一大笔长期资金。资本市场就是撮合这两拨人的地方。
+- 资本市场下面主要分两个子市场:
+
+### 债券市场 Bond Market
+- **定义**:交易"债务类"证券的市场,也叫固定收益市场(fixed income market)、信用市场(credit market)。买债券本质上是"借钱给别人,别人按约定还本付息"。
+- **常见品种**:政府/国债(government bond)、市政债(municipal bond)、公司债(corporate bond)、资产/抵押支持证券(asset/mortgage-backed bond)。
+- **人话例子**:你买一张 10 年期国债,相当于借给国家一笔钱,国家承诺每年付你利息,10 年后把本金还给你——本质和"借钱给朋友,朋友按月还利息"是一回事,只是对象换成了政府或公司,而且这份"借条"本身可以在市场上转卖。
+- 大部分公司债并没有像股票那样的集中交易所,而是以**场外交易(OTC)**的方式在市场里流转(这一点和后面讲的 OTC 市场是呼应的)。
+
+### 股票市场 Equity Market
+- **定义**:交易公司所有权份额(股票)的市场。
+- **人话例子**:买 1 股苹果股票,你就成了苹果公司的"股东"之一,虽然份额小到几乎可以忽略,但理论上你对公司的利润、决策都有一点点话语权(投票权)和分红权。
+- 纽约证券交易所(NYSE)、纳斯达克(NASDAQ)、伦敦证券交易所(LSE)都是典型的股票市场。
+
+> **小结**:资本市场 = 债券市场(借钱)+ 股票市场(入股),核心功能是把社会上分散的长期资金,导向真正需要长期资金的企业和政府。
+
+---
+
+## 衍生品市场 Derivative Market
+
+- **定义**:交易的不是资产本身,而是"价值挂钩"某个标的资产的合约。标的资产可以是股票、债券、商品、货币,甚至是别的衍生品。
+- 三大类衍生品(在第一章笔记里已经定义过,这里做延伸对比):
+
+| 类型 | 核心逻辑 | 主要用途 |
+|---|---|---|
+| 远期/期货 Forward/Futures | 约定未来某天以约定价格买卖 | 锁定价格,对冲原材料/汇率波动风险 |
+| 期权 Options | 买方有权利、无义务 | 花小钱买"保险",限制下行风险 |
+| 互换 Swaps | 交换未来一系列现金流 | 把浮动利率换成固定利率(或反过来),管理利率/汇率风险 |
+
+- **人话例子**:衍生品市场就像"保险 + 赌约"的结合体——航空公司担心油价上涨,可以用期货提前锁定未来的燃油采购价;普通投资者担心手里的股票下跌,可以买一份看跌期权当"保险单"。
+
+---
+
+## 外汇与银行间市场 ForEx & Interbank Market
+
+外汇市场其实不是铁板一块,而是**分层**的,通常分三层:
+
+### 银行间市场 Interbank Market(顶层)
+- 由几十家全球性大银行(如摩根大通、花旗、德意志银行等"一级银行 Tier-1 banks")互相报价、直接交易构成,是外汇市场真正的"批发层"。
+- 没有一个统一的交易所,而是银行之间一张张双边信用关系网。
+- 全球外汇市场每天的交易规模达数万亿美元级别,其中银行间这一层就占了一半以上的份额。
+
+### 机构市场 Institutional Market(中层)
+- 对冲基金、大型企业、资产管理公司等参与,主要用于套期保值(hedging)或投机交易。
+
+### 零售市场 Retail Market(底层)
+- 普通个人交易者通过外汇经纪商(broker)间接参与。
+
+- **人话例子**:把外汇市场想成一条"批发—零售"的供应链。银行间市场是"总代理批发商",只有资质够格的大银行才能进去拿"出厂价"的货(货币);机构市场是"二级批发商";到了零售层,普通人拿到的汇率已经被经纪商层层加过价差(spread),不是最优惠的"出厂价"。
+
+---
+
+## 一级市场 Primary Market vs 二级市场 Secondary Market
+
+| | 一级市场 | 二级市场 |
+|---|---|---|
+| 交易对象 | 新发行的证券 | 已发行、正在流通的证券 |
+| 交易对手 | 投资者直接向发行方(公司/政府)购买 | 投资者之间互相买卖 |
+| 类比 | 新车出厂直卖 | 二手车市场 |
+| 典型场景 | IPO 首次公开发行、新债券发行 | 纽交所、纳斯达克日常交易 |
+
+- **人话例子**:IPO 那天你抢到的"原始股",是从公司手里直接买的,这是一级市场;第二天你在二级市场上把它转手卖给另一个投资者,公司完全不参与、也拿不到这笔交易的钱——公司只在一级市场那次发行里融到资。
+
+---
+
+## OTC 场外交易市场 Over-the-Counter Market
+
+- **定义**:不通过集中的交易所撮合,而是通过做市商(dealer)网络、一对一议价完成的交易。
+- **对比集中交易所(如 NYSE)**:交易所是"拍卖模式"——所有买卖单集中到一起,价高者得、价低者出;OTC 更像"报价模式"——做市商随时报出买价和卖价(bid/ask),自己作为交易对手方,赚中间的价差。
+- **人话例子**:纳斯达克其实很多股票走的就是做市商模式——做市商像这只股票的"批发商",你想买就跟他买,想卖就卖给他,他随时准备好接你的单,自己赚一点买卖价差,而不是等着撮合另一个"刚好也想交易"的人。
+
+---
+
+## 第三市场 Third Market 与 第四市场 Fourth Market
+
+- **第三市场**:已经在正规交易所挂牌的证券,被拿到场外、由做市商与机构投资者之间私下交易。1960 年代由 Jefferies 等经纪商率先发展起来。
+- **第四市场**:机构投资者之间**直接**交易,连做市商、经纪商都跳过,通常通过电子通讯网络(ECN)完成。
+- **为什么需要这两层市场**:大型机构如果直接在交易所挂出一笔巨量买单/卖单,很可能把价格砸下去或者推上去(冲击市场价格),还要付经纪佣金。通过第三、第四市场私下大宗成交(block trade),既能避免冲击价格,又能省掉佣金,还能保持交易的私密性。
+- **人话例子**:一个基金要卖 500 万股某只股票,如果直接挂到交易所公开卖单,市场看到这么大的卖压,股价可能应声下跌。所以基金更愿意找做市商私下"批发"卖掉(第三市场),或者直接找另一家机构"一对一"谈妥(第四市场),神不知鬼不觉地完成交易。
+
+---
+
+## 去中心化交易所 DeExs 与自动做市商 AMM(深入版)
+
+去中心化交易所(DEX)主要有两种设计思路:
+
+### 订单簿式 DEX Order-book DEX
+- 和传统交易所类似,把买卖单挂在链上或链下撮合,再上链结算。透明但速度慢、成本高。
+
+### 自动做市商式 DEX AMM DEX(目前主流)
+- **核心组件——流动性池 Liquidity Pool**:很多用户(称为流动性提供者,Liquidity Provider,LP)按一定比例把两种代币存入一个智能合约"资金池",供交易者随时兑换,不需要另一个"刚好想反向交易"的人存在。
+- **定价公式——恒定乘积公式 Constant Product Formula(x·y=k)**:池子里两种代币数量的乘积必须保持不变。你往池子里放入越多的代币 A(换出代币 B),A 在池子里就越多、B 就越少,B 的价格就被自动推高。
+  - **人话例子**:想象一个跷跷板,两头分别坐着代币 A 和代币 B 的"数量"。你把 A 那头越压越重(往池子里存 A、换走 B),跷跷板就往 B 那头翘得越高——也就是说,你换到的 B 每一个都比上一个更贵,这就是所谓的"滑点(slippage)":买得越多,单价越贵。
+- **流动性提供者的收益**:每笔交易都会抽取一小笔手续费,按比例分给所有 LP,作为他们把资金"借"给资金池使用的回报。
+- **代表平台**:Uniswap、PancakeSwap 等。
+- **优点**:permissionless(任何人都能交易或提供流动性)、24/7 全天候可交易、不需要有对手方等你成交。
+
+---
+
+## 预测市场 Prediction Market(深入版)
+
+- **定义**:一个让人们对某个未来、可核实结果的事件进行交易的市场,例如"某位候选人是否会赢得选举""美联储下次是否会降息"。
+- **核心特点——价格即概率**:每份"YES"合约在事件发生时固定赔付 1 美元,不发生则归零。所以如果"YES"份额的交易价格是 0.62 美元,就相当于市场认为这件事发生的概率大约是 62%。
+- **运作流程**:
+  1. **出题**:确定一个有清晰判定标准和截止日期的问题
+  2. **交易**:参与者买卖 YES / NO 份额,价格随买卖双方的供需实时变动
+  3. **判定**:事件真实结果公布(可能由预言机 oracle 或权威机构确认)
+  4. **结算**:猜对的份额兑换 1 美元,猜错的份额归零
+- **人话例子**:如果你觉得市场把"某候选人获胜"的概率定得偏低(比如只标 30%,但你觉得实际有 50%),你可以买入 YES 份额。哪怕最后选举结果还没出来,只要之后越来越多人也这么认为、把价格推高到 45%,你完全可以提前卖出获利了结,不需要死等到最终结果公布。
+- **代表平台**:Polymarket——目前全球交易规模最大的预测市场之一,建立在区块链上,用户用稳定币交易、自行保管资金(non-custodial)。
+
+---
+
+## 参考资料(可自行深入阅读)
+
+- Capital Markets — CorporateFinanceInstitute: https://corporatefinanceinstitute.com/resources/career-map/sell-side/capital-markets/capital-markets/
+- Third Market — Wikipedia: https://en.wikipedia.org/wiki/Third_market
+- Fourth Market — Wikipedia: https://en.wikipedia.org/wiki/Fourth_market
+- Third and Fourth Markets — Investment U: https://investmentu.com/third-and-fourth-markets/
+- Decentralized Exchange & Liquidity Pool — Medium (Fluxus): https://medium.com/fluxusfi/decentralized-exchange-dex-liquidity-pool-what-are-they-and-how-do-they-work-5e7371c52f87
+- AMM DEX Guide — RapidInnovation: https://www.rapidinnovation.io/post/amm-dex-development-comprehensive-guide
+- What Is a Prediction Market? — Dwellir: https://www.dwellir.com/blog/what-is-a-prediction-market
+- What Is Polymarket? — Polymarket Help Center: https://help.polymarket.com/en/articles/13364272-what-is-a-prediction-market
+- Interbank Forex Market — ForexMechanics: https://forexmechanics.com/market-participants/interbank-forex-market/
+- Levels of the Forex Market — Headway: https://hw.online/faq/levels-of-the-forex-market-a-comprehensive-guide/
+
+      </script>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@latest"></script>
+</body>
+</html>
